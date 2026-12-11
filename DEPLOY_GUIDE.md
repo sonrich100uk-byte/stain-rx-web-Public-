@@ -124,13 +124,21 @@ stain-rx-web/
 │   ├─ suede-water-stain.html         029화 어그부츠 물얼룩
 │   ├─ humidifier-pink-biofilm.html   030화 가습기 분홍 물때
 │   ├─ wool-knit-shrink.html          031화 줄어든 니트
-│   └─ freezer-frost.html             032화 냉동실 성에
+│   ├─ freezer-frost.html             032화 냉동실 성에
+│   ├─ winter-static-electricity.html 033화 겨울 정전기
+│   ├─ window-condensation.html       034화 창문 결로
+│   ├─ padding-fluff-restore.html     035화 패딩 솜 복원
+│   ├─ charging-port-dust.html        036화 충전 단자 먼지
+│   ├─ zipper-stuck.html              037화 지퍼 뻑뻑
+│   ├─ glasses-fog.html               038화 안경 김서림
+│   ├─ tshirt-collar-stretch.html     039화 늘어난 목 시보리
+│   └─ black-coat-lint.html           040화 코트 먼지·털
 ├─ assets/
 │   ├─ style.css              공통 디자인
 │   ├─ favicon.svg
 │   ├─ img/*.jpg              카드·본문 이미지 (720×1280)
 │   └─ og/*.jpg               공유 카드 이미지 (1200×630)
-├─ sitemap.xml                주소 33개
+├─ sitemap.xml                주소 41개
 ├─ robots.txt
 ├─ DEPLOY_GUIDE.md            이 문서
 └─ set_domain.py              주소 일괄 변경 도우미
