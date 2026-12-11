@@ -22,17 +22,17 @@ set_domain.py               배포 주소 일괄 변경 도우미
 DEPLOY_GUIDE.md             배포·검색등록·제휴 링크 안내
 ```
 
-## 배포 (Cloudflare Pages)
+## 배포 (Cloudflare Workers)
 
-1. Cloudflare Pages → **Connect to Git** → 이 저장소 선택
-2. Framework preset **None**, Build command **비움**, Build output directory **`/`**
-3. Deploy → `https://프로젝트이름.pages.dev`
+- 운영 주소: **https://stain-rx-web.sonrich100uk.workers.dev**
+- Cloudflare Workers 프로젝트 `stain-rx-web` 이 이 저장소와 연결되어 있어, `main` 브랜치에 푸시하면 자동으로 다시 배포됩니다.
+- 빌드 설정: Build command **비움**, Deploy command **`npx wrangler deploy --assets=.`** (정적 파일은 저장소 루트를 그대로 올립니다 — `wrangler.jsonc`)
 
-정식 주소(canonical)는 `https://stain-rx-web.pages.dev` 로 들어 있습니다.
-프로젝트 이름을 다르게 만들었다면 아래 한 줄로 전체 주소를 바꾸세요.
+정식 주소(canonical)는 `https://stain-rx-web.sonrich100uk.workers.dev` 로 들어 있습니다.
+배포 주소가 다르다면 아래 한 줄로 전체 주소를 바꾸세요.
 
 ```
-python3 set_domain.py https://내주소.pages.dev
+python3 set_domain.py https://내주소.workers.dev
 ```
 
 자세한 절차(검색엔진 등록, 쿠팡파트너스 링크 교체)는 [DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)에 있습니다.

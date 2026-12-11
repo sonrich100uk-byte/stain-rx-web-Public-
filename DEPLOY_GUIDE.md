@@ -1,59 +1,59 @@
 # 배포 안내서 — 1초 얼룩·살림 처방기
 
 이 폴더는 **서버 없이 돌아가는 정적 웹사이트**입니다.
-GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, Cloudflare Pages에 연결하면 무료 주소로 바로 공개됩니다.
+GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, **Cloudflare Workers** 에 연결되어 `main` 푸시만 하면 자동으로 다시 배포됩니다.
 
+- 지금 주소(운영): **https://stain-rx-web.sonrich100uk.workers.dev**
 - 사이트 구성: 메인 1장 + 처방 페이지 40장 (001~040화) · sitemap 주소 41개
-- 비용: Cloudflare Pages 무료 플랜 (정적 파일 요청·대역폭 무료)
+- 비용: Cloudflare Workers 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
-- 정식 주소(canonical) 기본값: `https://stain-rx-web.pages.dev`
+- 정식 주소(canonical) 기본값: `https://stain-rx-web.sonrich100uk.workers.dev`
 
 ---
 
-## 방법 A. GitHub 연결 (권장 — 한 번만 설정하면 이후 자동 갱신)
+## 방법 A. GitHub 연결 (현재 방식 — 한 번만 설정하면 이후 자동 갱신)
 
 1. **https://dash.cloudflare.com** 접속 → 계정이 없으면 가입(이메일만 있으면 됩니다).
-2. 왼쪽 메뉴 **Workers & Pages** → **Create** → **Pages** 탭 → **Connect to Git**.
-3. GitHub 계정을 연결하고 저장소 **`stain-rx-web-Public-`** 을 고른 뒤 **Begin setup**.
-4. 빌드 설정은 그대로 두고 아래만 확인합니다.
+2. 왼쪽 메뉴 **Workers & Pages** → **Create** → **Workers** 탭 → **Import a repository** (Git 연결).
+3. GitHub 계정을 연결하고 저장소 **`stain-rx-web-Public-`** 을 고른 뒤 프로젝트 이름을 **`stain-rx-web`** 으로 입력합니다.
+4. 빌드 설정은 아래 두 칸만 확인합니다.
 
    | 항목 | 값 |
    |---|---|
-   | Framework preset | **None** |
    | Build command | **(비워 둠 — 빌드 없음)** |
-   | Build output directory | **`/`** (또는 `.`) |
-   | Root directory | **(비워 둠)** |
+   | Deploy command | **`npx wrangler deploy --assets=.`** |
 
-5. **Save and Deploy** → 잠시 뒤 `https://프로젝트이름.pages.dev` 주소가 나옵니다.
-   - 프로젝트 이름을 `stain-rx-web` 으로 두면 주소가 `https://stain-rx-web.pages.dev` 로 나오고, 파일에 들어 있는 정식 주소와 그대로 맞습니다.
+   - 소스 폴더·정적 파일 설정은 저장소의 **`wrangler.jsonc`** 가 대신합니다(저장소 루트 `.` 의 HTML·CSS·이미지를 그대로 올림).
+5. **Deploy** → 잠시 뒤 `https://stain-rx-web.<계정>.workers.dev` 주소가 나옵니다.
+   - 계정 이름이 `sonrich100uk` 이면 주소가 `https://stain-rx-web.sonrich100uk.workers.dev` 로 나오고, 파일에 들어 있는 정식 주소와 그대로 맞습니다.
    - 다른 이름을 쓰면 주소가 달라집니다 → 아래 **3. 주소 바꾸기**를 하세요.
-6. 이후에는 GitHub `main` 브랜치에 푸시할 때마다 자동으로 다시 배포됩니다.
+6. **Settings → Domains & Routes** 에서 `workers.dev` 주소(Production)가 **켜져 있어야** 공개됩니다. 꺼져 있으면 그 항목의 **Enable** 을 누릅니다.
+7. 이후에는 GitHub `main` 브랜치에 푸시할 때마다 자동으로 다시 배포됩니다.
 
 ---
 
-## 방법 B. 파일 직접 올리기 (GitHub 없이)
+## 방법 B. 내 컴퓨터에서 바로 올리기 (wrangler)
 
-1. **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
-2. 프로젝트 이름 입력 → **Create project**.
-3. `stain_rx_web.zip` 을 **압축 해제**한 뒤, 폴더 **안의 내용물 전체**(`index.html`, `recipes`, `assets`, `sitemap.xml`, `robots.txt`)를 업로드 화면에 끌어다 놓습니다.
-   - 최신 화면에서는 zip 파일을 그대로 올려도 됩니다. 이때도 **index.html이 zip의 최상위**에 있어야 합니다(폴더째 압축하면 안 됩니다).
-4. **Deploy site** → `https://프로젝트이름.pages.dev` 주소가 나옵니다.
+1. Node.js를 설치하고, 이 폴더(저장소)에서 `npx wrangler login` → 브라우저에서 Cloudflare 계정 승인.
+2. 같은 폴더에서 `npx wrangler deploy --assets=.` → 위와 같은 주소로 바로 배포됩니다.
+
+> 폴더를 통째로 올리는 방식(Cloudflare Pages 의 Upload assets)도 쓸 수 있지만, 지금 운영 주소는 Workers(`stain-rx-web`)라서 주소가 달라집니다. 그때는 **3. 주소 바꾸기** 를 먼저 하세요.
 
 ---
 
-## 3. 주소 바꾸기 (프로젝트 이름이 다를 때만)
+## 3. 주소 바꾸기 (배포 주소가 다를 때)
 
-파일 안의 정식 주소는 `https://stain-rx-web.pages.dev` 로 들어 있습니다.
+파일 안의 정식 주소는 `https://stain-rx-web.sonrich100uk.workers.dev` 로 들어 있습니다.
 배포 주소가 다르면 검색엔진에 잘못된 정식 주소를 알리게 되므로, 아래 한 줄로 전체를 바꿉니다.
 
 ```
-python3 set_domain.py https://내주소.pages.dev
+python3 set_domain.py https://내주소.workers.dev
 ```
 
 → `index.html`, `recipes/*.html`, `sitemap.xml`, `robots.txt` 가 한 번에 바뀝니다.
 바뀐 파일을 커밋·푸시(또는 다시 업로드)하면 끝입니다.
 
-> 파이썬이 없으면 GitHub에서 파일을 직접 열어 `https://stain-rx-web.pages.dev` 를 새 주소로 바꿔도 됩니다(파일마다 한 번씩).
+> 파이썬이 없으면 GitHub에서 파일을 직접 열어 `https://stain-rx-web.sonrich100uk.workers.dev` 를 새 주소로 바꿔도 됩니다(파일마다 한 번씩).
 
 ---
 
@@ -89,14 +89,14 @@ python3 set_domain.py https://내주소.pages.dev
 
 ### 구글 서치 콘솔
 
-1. https://search.google.com/search-console → **속성 추가** → **URL 접두어**에 `https://내주소.pages.dev` 입력.
+1. https://search.google.com/search-console → **속성 추가** → **URL 접두어**에 `https://stain-rx-web.sonrich100uk.workers.dev` 입력.
 2. 소유 확인: **HTML 태그** 방식을 고르면 `<meta name="google-site-verification" ...>` 한 줄이 나옵니다.
    이 한 줄을 `index.html`의 `<head>` 안(예: `<meta name="theme-color"...>` 바로 아래)에 붙여 넣고 다시 배포 → **확인** 클릭.
 3. 왼쪽 **Sitemaps** → `sitemap.xml` 입력 → **제출**.
 
 ### 네이버 서치어드바이저
 
-1. https://searchadvisor.naver.com → **웹마스터 도구** → 사이트 등록에 `https://내주소.pages.dev` 입력.
+1. https://searchadvisor.naver.com → **웹마스터 도구** → 사이트 등록에 `https://stain-rx-web.sonrich100uk.workers.dev` 입력.
 2. 소유 확인: **HTML 태그** 방식을 골라 나온 메타 태그를 `index.html`의 `<head>`에 붙여 넣고 다시 배포 → **소유 확인**.
 3. **요청 → 사이트맵 제출**에서 `sitemap.xml` 제출, **robots.txt** 수집 요청도 한 번 눌러 주세요.
 
@@ -107,7 +107,8 @@ python3 set_domain.py https://내주소.pages.dev
 ## 6. 고치고 다시 올리기
 
 - GitHub에 연결해 두면: 파일을 수정해 `main` 브랜치에 커밋·푸시 → 자동 재배포.
-- 직접 업로드 방식이면: Cloudflare 프로젝트 → **Create new deployment** → 폴더 다시 업로드.
+- 폴더를 직접 올리는 방식이면: Cloudflare 프로젝트 → **Create new deployment** → 폴더 다시 업로드.
+- `wrangler` 를 쓰는 경우: 저장소 폴더에서 `npx wrangler deploy --assets=.`
 - 이전 배포는 기록에 남아 있어서 문제가 생기면 되돌릴 수 있습니다.
 
 ---
@@ -116,7 +117,7 @@ python3 set_domain.py https://내주소.pages.dev
 
 ```
 stain-rx-web/
-├─ index.html                 메인 (검색 + 공간/상황 필터 + 32장 카드)
+├─ index.html                 메인 (검색 + 공간/상황 필터 + 40장 카드)
 ├─ recipes/
 │   ├─ heating-bill.html      001화 난방비
 │   ├─ kitchen-sink.html      002화 싱크대
@@ -140,6 +141,7 @@ stain-rx-web/
 │   └─ og/*.jpg               공유 카드 이미지 (1200×630)
 ├─ sitemap.xml                주소 41개
 ├─ robots.txt
+├─ wrangler.jsonc             Cloudflare Workers 배포 설정
 ├─ DEPLOY_GUIDE.md            이 문서
 └─ set_domain.py              주소 일괄 변경 도우미
 ```
@@ -161,9 +163,9 @@ stain-rx-web/
 
 ## 9. 마지막 체크리스트
 
-- [ ] `https://내주소.pages.dev` 접속 → 메인 화면 정상 (카드 32장)
+- [ ] `https://stain-rx-web.sonrich100uk.workers.dev` 접속 → 메인 화면 정상 (카드 40장)
 - [ ] 카드 하나 눌러서 처방 페이지 정상 (이미지·버튼 포함)
 - [ ] 검색창에 `어그부츠`·`가습기`·`성에` 를 넣어 새 회차가 나오는지 확인
-- [ ] 주소가 `stain-rx-web.pages.dev` 가 아니면 3번 단계(주소 바꾸기) 완료
+- [ ] 주소가 `stain-rx-web.sonrich100uk.workers.dev` 와 다르면 3번 단계(주소 바꾸기) 완료
 - [ ] 구글 서치 콘솔 + 네이버 서치어드바이저 등록, `sitemap.xml` 제출
 - [ ] 쿠팡파트너스 링크를 넣은 페이지만 다시 배포 확인
