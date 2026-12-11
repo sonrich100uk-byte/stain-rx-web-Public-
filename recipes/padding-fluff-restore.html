@@ -98,7 +98,6 @@
       <section class="section">
         <h2><span class="no">5</span>필요한 준비물</h2>
         <div class="kit">
-      <!-- ▼ 쿠팡파트너스 단축 링크가 나오면 아래 href 값만 바꾸면 됩니다 ▼ -->
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">빈 페트병 2개</div>
@@ -106,7 +105,6 @@
         </div>
         <a class="buy" href="https://www.coupang.com/np/search?q=%EB%B9%88+%ED%8E%98%ED%8A%B8%EB%B3%91+2%EA%B0%9C" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
       </div>
-      <!-- ▼ 쿠팡파트너스 단축 링크가 나오면 아래 href 값만 바꾸면 됩니다 ▼ -->
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">넓은 어깨 옷걸이</div>
@@ -114,7 +112,6 @@
         </div>
         <a class="buy" href="https://www.coupang.com/np/search?q=%EB%84%93%EC%9D%80+%EC%96%B4%EA%B9%A8+%EC%98%B7%EA%B1%B8%EC%9D%B4" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
       </div>
-      <!-- ▼ 쿠팡파트너스 단축 링크가 나오면 아래 href 값만 바꾸면 됩니다 ▼ -->
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">헤어드라이어</div>
@@ -122,16 +119,69 @@
         </div>
         <a class="buy" href="https://www.coupang.com/np/search?q=%ED%97%A4%EC%96%B4%EB%93%9C%EB%9D%BC%EC%9D%B4%EC%96%B4" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
       </div>
-      <!-- ▼ 쿠팡파트너스 단축 링크가 나오면 아래 href 값만 바꾸면 됩니다 ▼ -->
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">울 건조 볼</div>
           <div class="ki-why">건조기를 쓸 때 솜 뭉침을 풀어 줍니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%EC%9A%B8+%EA%B1%B4%EC%A1%B0+%EB%B3%BC" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://link.coupang.com/a/jokAgnsoSG" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
       </div>
         </div>
-        <p class="disclosure">이 페이지는 쿠팡파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다. 가격·재고는 판매처 기준이며, 집에 있는 것으로 대체 가능한 품목은 그대로 쓰셔도 됩니다.</p>
+        <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격·재고는 판매처 기준이며, 집에 있는 것으로 대체 가능한 품목은 그대로 쓰셔도 됩니다.</p>
+      </section>
+
+      <section class="section">
+<aside class="cp-banner" id="cpBanner" aria-label="쿠팡 파트너스 추천 상품">
+  <div class="cp-head"><span class="cp-tag">AD</span><span class="cp-title">이 처방에 쓰는 살림용품, 쿠팡에서 보기</span></div>
+  <div class="cp-stage" id="cpStage">
+    <div class="cp-slot" id="cpSlot">
+<script src="https://ads-partners.coupang.com/g.js"></script>
+<script>new PartnersCoupang.G({"id":1065348,"template":"carousel","trackingCode":"AF5977696","width":"680","height":"140","tsource":"","container":"#cpSlot"});</script>
+    </div>
+  </div>
+  <p class="cp-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</aside>
+<script>
+(function () {
+  var banner = document.getElementById('cpBanner');
+  if (!banner) return;
+  var stage = document.getElementById('cpStage');
+  var slot = document.getElementById('cpSlot');
+  var settled = false;
+
+  function fit() {
+    var ins = slot.querySelector('ins');
+    var fr = slot.querySelector('iframe');
+    if (!ins || !fr || ins.style.display === 'none') return false;
+    var w = parseFloat(fr.getAttribute('width')) || 0;
+    var h = parseFloat(fr.getAttribute('height')) || 0;
+    if (!w || !h) return false;
+    banner.classList.add('cp-on');
+    var avail = stage.clientWidth || banner.clientWidth || 0;
+    if (!avail) { banner.classList.remove('cp-on'); return false; }
+    var s = Math.min(1, avail / w);
+    fr.style.width = w + 'px';
+    fr.style.height = h + 'px';
+    fr.style.maxWidth = 'none';
+    fr.style.border = '0';
+    slot.style.width = w + 'px';
+    slot.style.height = h + 'px';
+    slot.style.transformOrigin = 'top left';
+    slot.style.transform = s < 1 ? 'scale(' + s + ')' : 'none';
+    stage.style.height = Math.ceil(h * s) + 'px';
+    settled = true;
+    return true;
+  }
+
+  fit();
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function () { if (fit()) mo.disconnect(); });
+    mo.observe(slot, {subtree: true, attributes: true, attributeFilter: ['style', 'width', 'height']});
+  }
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', function () { if (settled) fit(); });
+})();
+</script>
       </section>
 
       <section class="section">
@@ -170,7 +220,7 @@
     <p class="f-brand">1초 얼룩·살림 처방기</p>
     <div class="f-links"><a href="../index.html">전체 처방</a><a href="../index.html#notice">이용 안내</a></div>
     <p>유튜브 채널 ‘1분 살림치트키’에서 실제로 제작·검수한 001~040화 레시피를 검색용으로 다시 정리한 페이지입니다. 세제·산·염소계 제품은 반드시 라벨의 주의사항을 따르고, 처음 쓰는 소재는 눈에 안 보이는 곳에 먼저 테스트하세요.</p>
-    <p style="margin-top:6px">이 페이지는 쿠팡파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    <p style="margin-top:6px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 </footer>
 </body>
