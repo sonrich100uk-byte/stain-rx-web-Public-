@@ -1,9 +1,9 @@
 # 배포 안내서 — 1초 얼룩·살림 처방기
 
 이 폴더는 **서버 없이 돌아가는 정적 웹사이트**입니다.
-GitHub 저장소(`sonrich100uk-byte/stain-rx-web`)에 올라가 있고, Cloudflare Pages에 연결하면 무료 주소로 바로 공개됩니다.
+GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, Cloudflare Pages에 연결하면 무료 주소로 바로 공개됩니다.
 
-- 사이트 구성: 메인 1장 + 처방 페이지 32장 (001~032화) · sitemap 주소 33개
+- 사이트 구성: 메인 1장 + 처방 페이지 40장 (001~040화) · sitemap 주소 41개
 - 비용: Cloudflare Pages 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
 - 정식 주소(canonical) 기본값: `https://stain-rx-web.pages.dev`
@@ -14,7 +14,7 @@ GitHub 저장소(`sonrich100uk-byte/stain-rx-web`)에 올라가 있고, Cloudfla
 
 1. **https://dash.cloudflare.com** 접속 → 계정이 없으면 가입(이메일만 있으면 됩니다).
 2. 왼쪽 메뉴 **Workers & Pages** → **Create** → **Pages** 탭 → **Connect to Git**.
-3. GitHub 계정을 연결하고 저장소 **`stain-rx-web`** 을 고른 뒤 **Begin setup**.
+3. GitHub 계정을 연결하고 저장소 **`stain-rx-web-Public-`** 을 고른 뒤 **Begin setup**.
 4. 빌드 설정은 그대로 두고 아래만 확인합니다.
 
    | 항목 | 값 |
