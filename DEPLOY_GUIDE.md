@@ -4,7 +4,7 @@
 GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, **Cloudflare Workers** 에 연결되어 `main` 푸시만 하면 자동으로 다시 배포됩니다.
 
 - 지금 주소(운영): **https://stain-rx-web.sonrich100uk.workers.dev**
-- 사이트 구성: 메인 1장 + 처방 페이지 40장 (001~040화) · sitemap 주소 41개
+- 사이트 구성: 메인 1장 + 처방 페이지 33장 · sitemap 주소 34개
 - 비용: Cloudflare Workers 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
 - 정식 주소(canonical) 기본값: `https://stain-rx-web.sonrich100uk.workers.dev`
@@ -117,29 +117,21 @@ python3 set_domain.py https://내주소.workers.dev
 
 ```
 stain-rx-web/
-├─ index.html                 메인 (검색 + 공간/상황 필터 + 40장 카드)
+├─ index.html                 메인 (검색 + 공간/상황 필터 + 33장 카드)
 ├─ recipes/
-│   ├─ heating-bill.html      001화 난방비
-│   ├─ kitchen-sink.html      002화 싱크대
+│   ├─ burnt-pot.html                 탄 냄비 바닥
+│   ├─ kimchi-container-stain.html    김치통 양념 배임
 │   ├─ ...
-│   ├─ suede-water-stain.html         029화 어그부츠 물얼룩
-│   ├─ humidifier-pink-biofilm.html   030화 가습기 분홍 물때
-│   ├─ wool-knit-shrink.html          031화 줄어든 니트
-│   ├─ freezer-frost.html             032화 냉동실 성에
-│   ├─ winter-static-electricity.html 033화 겨울 정전기
-│   ├─ window-condensation.html       034화 창문 결로
-│   ├─ padding-fluff-restore.html     035화 패딩 솜 복원
-│   ├─ charging-port-dust.html        036화 충전 단자 먼지
-│   ├─ zipper-stuck.html              037화 지퍼 뻑뻑
-│   ├─ glasses-fog.html               038화 안경 김서림
-│   ├─ tshirt-collar-stretch.html     039화 늘어난 목 시보리
-│   └─ black-coat-lint.html           040화 코트 먼지·털
+│   ├─ winter-static-electricity.html 겨울 정전기
+│   ├─ window-condensation.html       창문 결로
+│   ├─ black-coat-lint.html           코트 먼지·털
 ├─ assets/
 │   ├─ style.css              공통 디자인
 │   ├─ favicon.svg
 │   ├─ img/*.jpg              카드·본문 이미지 (720×1280)
 │   └─ og/*.jpg               공유 카드 이미지 (1200×630)
-├─ sitemap.xml                주소 41개
+├─ sitemap.xml                주소 34개
+├─ _redirects                 정리한 옛 주소 → 메인 301
 ├─ robots.txt
 ├─ wrangler.jsonc             Cloudflare Workers 배포 설정
 ├─ DEPLOY_GUIDE.md            이 문서
@@ -163,9 +155,9 @@ stain-rx-web/
 
 ## 9. 마지막 체크리스트
 
-- [ ] `https://stain-rx-web.sonrich100uk.workers.dev` 접속 → 메인 화면 정상 (카드 40장)
+- [ ] `https://stain-rx-web.sonrich100uk.workers.dev` 접속 → 메인 화면 정상 (카드 33장)
 - [ ] 카드 하나 눌러서 처방 페이지 정상 (이미지·버튼 포함)
-- [ ] 검색창에 `어그부츠`·`가습기`·`성에` 를 넣어 새 회차가 나오는지 확인
+- [ ] 검색창에 `어그부츠`·`가습기`·`성에` 를 넣어 해당 처방이 나오는지 확인
 - [ ] 주소가 `stain-rx-web.sonrich100uk.workers.dev` 와 다르면 3번 단계(주소 바꾸기) 완료
 - [ ] 구글 서치 콘솔 + 네이버 서치어드바이저 등록, `sitemap.xml` 제출
 - [ ] 쿠팡파트너스 링크를 넣은 페이지만 다시 배포 확인
