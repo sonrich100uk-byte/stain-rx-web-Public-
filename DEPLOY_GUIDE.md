@@ -3,11 +3,11 @@
 이 폴더는 **서버 없이 돌아가는 정적 웹사이트**입니다.
 GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, **Cloudflare Workers** 에 연결되어 `main` 푸시만 하면 자동으로 다시 배포됩니다.
 
-- 지금 주소(운영): **https://stain-rx-web.sonrich100uk.workers.dev**
+- 지금 주소(운영): **https://stain-rx-web.1min-salim-kr.workers.dev**
 - 사이트 구성: 메인 1장 + 처방 페이지 33장 · sitemap 주소 34개
 - 비용: Cloudflare Workers 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
-- 정식 주소(canonical) 기본값: `https://stain-rx-web.sonrich100uk.workers.dev`
+- 정식 주소(canonical) 기본값: `https://stain-rx-web.1min-salim-kr.workers.dev`
 
 ---
 
@@ -24,9 +24,9 @@ GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, 
    | Deploy command | **`npx wrangler deploy --assets=.`** |
 
    - 소스 폴더·정적 파일 설정은 저장소의 **`wrangler.jsonc`** 가 대신합니다(저장소 루트 `.` 의 HTML·CSS·이미지를 그대로 올림).
-5. **Deploy** → 잠시 뒤 `https://stain-rx-web.<계정>.workers.dev` 주소가 나옵니다.
-   - 계정 이름이 `sonrich100uk` 이면 주소가 `https://stain-rx-web.sonrich100uk.workers.dev` 로 나오고, 파일에 들어 있는 정식 주소와 그대로 맞습니다.
-   - 다른 이름을 쓰면 주소가 달라집니다 → 아래 **3. 주소 바꾸기**를 하세요.
+5. **Deploy** → 잠시 뒤 `https://stain-rx-web.<서브도메인>.workers.dev` 주소가 나옵니다.
+   - 이 사이트는 workers.dev 서브도메인을 `1min-salim-kr` 로 바꿔 두어서 주소가 `https://stain-rx-web.1min-salim-kr.workers.dev` 이고, 파일에 들어 있는 정식 주소와 그대로 맞습니다.
+   - 서브도메인은 Cloudflare **Workers & Pages → 계정 설정(Change)** 에서 바꿀 수 있습니다. 주소가 달라지면 아래 **3. 주소 바꾸기**를 하세요.
 6. **Settings → Domains & Routes** 에서 `workers.dev` 주소(Production)가 **켜져 있어야** 공개됩니다. 꺼져 있으면 그 항목의 **Enable** 을 누릅니다.
 7. 이후에는 GitHub `main` 브랜치에 푸시할 때마다 자동으로 다시 배포됩니다.
 
@@ -43,7 +43,7 @@ GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, 
 
 ## 3. 주소 바꾸기 (배포 주소가 다를 때)
 
-파일 안의 정식 주소는 `https://stain-rx-web.sonrich100uk.workers.dev` 로 들어 있습니다.
+파일 안의 정식 주소는 `https://stain-rx-web.1min-salim-kr.workers.dev` 로 들어 있습니다.
 배포 주소가 다르면 검색엔진에 잘못된 정식 주소를 알리게 되므로, 아래 한 줄로 전체를 바꿉니다.
 
 ```
@@ -53,7 +53,7 @@ python3 set_domain.py https://내주소.workers.dev
 → `index.html`, `recipes/*.html`, `sitemap.xml`, `robots.txt` 가 한 번에 바뀝니다.
 바뀐 파일을 커밋·푸시(또는 다시 업로드)하면 끝입니다.
 
-> 파이썬이 없으면 GitHub에서 파일을 직접 열어 `https://stain-rx-web.sonrich100uk.workers.dev` 를 새 주소로 바꿔도 됩니다(파일마다 한 번씩).
+> 파이썬이 없으면 GitHub에서 파일을 직접 열어 `https://stain-rx-web.1min-salim-kr.workers.dev` 를 새 주소로 바꿔도 됩니다(파일마다 한 번씩).
 
 ---
 
@@ -89,14 +89,14 @@ python3 set_domain.py https://내주소.workers.dev
 
 ### 구글 서치 콘솔
 
-1. https://search.google.com/search-console → **속성 추가** → **URL 접두어**에 `https://stain-rx-web.sonrich100uk.workers.dev` 입력.
+1. https://search.google.com/search-console → **속성 추가** → **URL 접두어**에 `https://stain-rx-web.1min-salim-kr.workers.dev` 입력.
 2. 소유 확인: **HTML 태그** 방식을 고르면 `<meta name="google-site-verification" ...>` 한 줄이 나옵니다.
    이 한 줄을 `index.html`의 `<head>` 안(예: `<meta name="theme-color"...>` 바로 아래)에 붙여 넣고 다시 배포 → **확인** 클릭.
 3. 왼쪽 **Sitemaps** → `sitemap.xml` 입력 → **제출**.
 
 ### 네이버 서치어드바이저
 
-1. https://searchadvisor.naver.com → **웹마스터 도구** → 사이트 등록에 `https://stain-rx-web.sonrich100uk.workers.dev` 입력.
+1. https://searchadvisor.naver.com → **웹마스터 도구** → 사이트 등록에 `https://stain-rx-web.1min-salim-kr.workers.dev` 입력.
 2. 소유 확인: **HTML 태그** 방식을 골라 나온 메타 태그를 `index.html`의 `<head>`에 붙여 넣고 다시 배포 → **소유 확인**.
 3. **요청 → 사이트맵 제출**에서 `sitemap.xml` 제출, **robots.txt** 수집 요청도 한 번 눌러 주세요.
 
@@ -155,9 +155,9 @@ stain-rx-web/
 
 ## 9. 마지막 체크리스트
 
-- [ ] `https://stain-rx-web.sonrich100uk.workers.dev` 접속 → 메인 화면 정상 (카드 33장)
+- [ ] `https://stain-rx-web.1min-salim-kr.workers.dev` 접속 → 메인 화면 정상 (카드 33장)
 - [ ] 카드 하나 눌러서 처방 페이지 정상 (이미지·버튼 포함)
 - [ ] 검색창에 `어그부츠`·`가습기`·`성에` 를 넣어 해당 처방이 나오는지 확인
-- [ ] 주소가 `stain-rx-web.sonrich100uk.workers.dev` 와 다르면 3번 단계(주소 바꾸기) 완료
+- [ ] 주소가 `stain-rx-web.1min-salim-kr.workers.dev` 와 다르면 3번 단계(주소 바꾸기) 완료
 - [ ] 구글 서치 콘솔 + 네이버 서치어드바이저 등록, `sitemap.xml` 제출
 - [ ] 쿠팡파트너스 링크를 넣은 페이지만 다시 배포 확인

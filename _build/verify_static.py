@@ -134,7 +134,7 @@ def main():
             print("!! step/faq 개수 이상"); problems += 1
 
         canon = re.search(r'<link rel="canonical" href="(.*?)">', src).group(1)
-        if canon != f"https://stain-rx-web.sonrich100uk.workers.dev/recipes/{slug}.html":
+        if canon != f"https://stain-rx-web.1min-salim-kr.workers.dev/recipes/{slug}.html":
             print("!! canonical", canon); problems += 1
 
         for rel in re.findall(r'(?:src|href)="(\.\./[^"#]+)"', src):

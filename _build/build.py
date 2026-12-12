@@ -21,7 +21,7 @@ ITEMS = A + B + C + D + E
 assert len(ITEMS) == 33, len(ITEMS)
 N = len(ITEMS)
 
-SITE = "https://stain-rx-web.sonrich100uk.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
+SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
 BRAND = "1초 얼룩·살림 처방기"
 CHANNEL = "1분 살림치트키"
 TODAY = "2026-12-12"

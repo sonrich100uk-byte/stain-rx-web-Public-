@@ -26,11 +26,11 @@ DEPLOY_GUIDE.md             배포·검색등록·제휴 링크 안내
 
 ## 배포 (Cloudflare Workers)
 
-- 운영 주소: **https://stain-rx-web.sonrich100uk.workers.dev**
+- 운영 주소: **https://stain-rx-web.1min-salim-kr.workers.dev**
 - Cloudflare Workers 프로젝트 `stain-rx-web` 이 이 저장소와 연결되어 있어, `main` 브랜치에 푸시하면 자동으로 다시 배포됩니다.
 - 빌드 설정: Build command **비움**, Deploy command **`npx wrangler deploy --assets=.`** (정적 파일은 저장소 루트를 그대로 올립니다 — `wrangler.jsonc`)
 
-정식 주소(canonical)는 `https://stain-rx-web.sonrich100uk.workers.dev` 로 들어 있습니다.
+정식 주소(canonical)는 `https://stain-rx-web.1min-salim-kr.workers.dev` 로 들어 있습니다.
 배포 주소가 다르면 아래 한 줄로 전체 주소를 바꾸세요.
 
 ```

@@ -5,15 +5,17 @@
 사용법:
     python3 set_domain.py https://내주소.workers.dev
 
-이 폴더의 index.html, recipes/*.html, sitemap.xml, robots.txt 안에 있는
-기존 주소(https://stain-rx-web.sonrich100uk.workers.dev, https://stain-rx-web.pages.dev,
-https://YOUR-SITE.pages.dev)를 입력한 주소로 바꿉니다.
+이 폴더의 index.html, recipes/*.html, sitemap.xml, robots.txt, README.md, DEPLOY_GUIDE.md,
+_build/build.py, _build/audit.py, _build/verify_static.py 안에 있는 기존 주소를 입력한 주소로 바꿉니다.
+기존 주소는 `https://stain-rx-web.<서브도메인>.workers.dev`, `https://stain-rx-web.pages.dev`,
+`https://YOUR-SITE.pages.dev` 모양을 모두 찾아 바꾸므로, 서브도메인을 또 바꿔도 그대로 쓰면 됩니다.
 """
-import sys, os, glob
+import sys, os, glob, re
 
-OLD_LIST = ["https://stain-rx-web.sonrich100uk.workers.dev",
-            "https://stain-rx-web.pages.dev",
-            "https://YOUR-SITE.pages.dev"]
+SITE_DIR = os.path.dirname(os.path.abspath(__file__))
+OLD = re.compile(r"https://stain-rx-web\.[A-Za-z0-9-]+\.workers\.dev"
+                 r"|https://stain-rx-web\.pages\.dev"
+                 r"|https://YOUR-SITE\.pages\.dev")
 
 
 def main():
@@ -25,19 +27,19 @@ def main():
         print("주소는 http:// 또는 https:// 로 시작해야 합니다.")
         return 1
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    targets = [os.path.join(here, "index.html"), os.path.join(here, "sitemap.xml"),
-               os.path.join(here, "robots.txt")] + sorted(glob.glob(os.path.join(here, "recipes", "*.html")))
+    targets = [os.path.join(SITE_DIR, "index.html"), os.path.join(SITE_DIR, "sitemap.xml"),
+               os.path.join(SITE_DIR, "robots.txt"), os.path.join(SITE_DIR, "README.md"),
+               os.path.join(SITE_DIR, "DEPLOY_GUIDE.md"),
+               os.path.join(SITE_DIR, "_build", "build.py"), os.path.join(SITE_DIR, "_build", "audit.py"),
+               os.path.join(SITE_DIR, "_build", "verify_static.py")] \
+        + sorted(glob.glob(os.path.join(SITE_DIR, "recipes", "*.html")))
     changed = 0
     for path in targets:
         if not os.path.exists(path):
             continue
         with open(path, encoding="utf-8") as f:
             src = f.read()
-        out = src
-        for old in OLD_LIST:
-            if old != new:
-                out = out.replace(old, new)
+        out = OLD.sub(new, src)
         if out != src:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(out)

@@ -4,7 +4,7 @@ import os, re, json, glob
 import xml.etree.ElementTree as ET
 
 SITE_DIR = "/workspace/downloads/stain_rx_web"
-SITE = "https://stain-rx-web.sonrich100uk.workers.dev"
+SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"
 pages = [os.path.join(SITE_DIR, "index.html")] + sorted(glob.glob(SITE_DIR + "/recipes/*.html"))
 
 issues = 0
