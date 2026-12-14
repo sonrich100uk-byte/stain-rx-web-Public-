@@ -132,6 +132,7 @@ def head(title, desc, canonical, extra="", base=""):
 <link rel="canonical" href="{canonical}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0e8f66">
+<meta name="google-site-verification" content="gAOPUnnAc0hjeG6ik0LVDEFGm4hZUuUD7Xk73wlEg5Y" />
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="ko_KR">
