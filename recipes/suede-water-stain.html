@@ -104,28 +104,28 @@
           <div class="ki-name">스웨이드 지우개(크레이프 고무)</div>
           <div class="ki-why">마른 소금기와 겉먼지를 물 없이 말아 떼어냅니다.</div>
         </div>
-        <a class="buy" href="https://link.coupang.com/a/joko8Cy2LY" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://link.coupang.com/a/joko8Cy2LY" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="suede-water-stain" data-track-item="스웨이드 지우개(크레이프 고무)" data-track-kind="short">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">미세 분무기</div>
           <div class="ki-why">물을 안개로 뿌려 전체를 고르고 얇게 적십니다.</div>
         </div>
-        <a class="buy" href="https://link.coupang.com/a/joj1dB7AbI" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://link.coupang.com/a/joj1dB7AbI" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="suede-water-stain" data-track-item="미세 분무기" data-track-kind="short">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">스웨이드 브러시</div>
           <div class="ki-why">마른 뒤 눌린 기모를 한 방향으로 세웁니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%EC%8A%A4%EC%9B%A8%EC%9D%B4%EB%93%9C+%EB%B8%8C%EB%9F%AC%EC%8B%9C" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%EC%8A%A4%EC%9B%A8%EC%9D%B4%EB%93%9C+%EB%B8%8C%EB%9F%AC%EC%8B%9C" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="suede-water-stain" data-track-item="스웨이드 브러시" data-track-kind="search">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">발수 스프레이</div>
           <div class="ki-why">다음 눈·비에 물이 스며드는 것을 줄입니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%EB%B0%9C%EC%88%98+%EC%8A%A4%ED%94%84%EB%A0%88%EC%9D%B4" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%EB%B0%9C%EC%88%98+%EC%8A%A4%ED%94%84%EB%A0%88%EC%9D%B4" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="suede-water-stain" data-track-item="발수 스프레이" data-track-kind="search">최저가 보기</a>
       </div>
         </div>
         <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격·재고는 판매처 기준이며, 집에 있는 것으로 대체 가능한 품목은 그대로 쓰셔도 됩니다.</p>
@@ -224,6 +224,57 @@
     <p style="margin-top:6px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 </footer>
+<script>
+/* 쿠팡 파트너스 클릭 추적 훅 — 기록만 하고 이동은 그대로 둔다. */
+function salimTrackCoupangClick(ev) {
+  try {
+    var el = ev.target;
+    if (!el || !el.closest) el = el && el.parentElement;
+    var a = el && el.closest ? el.closest('a[data-track-item]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('coupang.com') === -1) return;
+    var recipe = a.getAttribute('data-track-recipe') || '';
+    var item = a.getAttribute('data-track-item') || '';
+    var kind = a.getAttribute('data-track-kind') || '';
+    var d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var P = 'salim:coupang:';
+    function bump(k) {
+      try {
+        var n = parseInt(window.localStorage.getItem(k) || '0', 10);
+        window.localStorage.setItem(k, String((isNaN(n) ? 0 : n) + 1));
+      } catch (e) {}
+    }
+    bump(P + 'total');
+    bump(P + 'day:' + day);
+    if (recipe) { bump(P + 'recipe:' + recipe); bump(P + 'day:' + day + ':recipe:' + recipe); }
+    if (item) bump(P + 'item:' + item);
+    try {
+      window.localStorage.setItem(P + 'last', day + 'T' + d.toTimeString().slice(0, 8));
+    } catch (e) {}
+
+    var endpoint = window.SALIM_TRACK_ENDPOINT || '';
+    if (!endpoint) return;   /* 엔드포인트가 없으면 조용히 로컬 기록만 남긴다 */
+    var payload = JSON.stringify({
+      t: 'coupang_click', recipe: recipe, item: item, kind: kind,
+      href: href, day: day, ts: d.getTime(), path: window.location.pathname
+    });
+    try {
+      if (window.navigator && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(endpoint, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(endpoint, { method: 'POST', body: payload, keepalive: true,
+        headers: { 'Content-Type': 'application/json' } })
+        .catch(function () {});
+    } catch (e) {}
+  } catch (e) { /* 추적 실패는 조용히 무시 — 링크 이동에는 영향 없음 */ }
+}
+document.addEventListener('click', salimTrackCoupangClick, true);
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c537b9f5a5c4196b382f9df70f1d629"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

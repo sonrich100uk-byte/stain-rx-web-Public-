@@ -104,28 +104,28 @@
           <div class="ki-name">금속 옷핀</div>
           <div class="ki-why">옷에 쌓인 전하를 한곳에 모아 서서히 흘려보냅니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%EA%B8%88%EC%86%8D+%EC%98%B7%ED%95%80" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%EA%B8%88%EC%86%8D+%EC%98%B7%ED%95%80" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="winter-static-electricity" data-track-item="금속 옷핀" data-track-kind="search">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">핸드크림·로션</div>
           <div class="ki-why">남은 유분으로 섬유 표면에 얇은 수분막을 만듭니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%ED%95%B8%EB%93%9C%ED%81%AC%EB%A6%BC%C2%B7%EB%A1%9C%EC%85%98" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%ED%95%B8%EB%93%9C%ED%81%AC%EB%A6%BC%C2%B7%EB%A1%9C%EC%85%98" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="winter-static-electricity" data-track-item="핸드크림·로션" data-track-kind="search">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">섬유유연제·린스</div>
           <div class="ki-why">물에 한 방울 풀어 뿌리면 계면활성제 피막이 정전기를 줄입니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%EC%84%AC%EC%9C%A0%EC%9C%A0%EC%97%B0%EC%A0%9C%C2%B7%EB%A6%B0%EC%8A%A4" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%EC%84%AC%EC%9C%A0%EC%9C%A0%EC%97%B0%EC%A0%9C%C2%B7%EB%A6%B0%EC%8A%A4" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="winter-static-electricity" data-track-item="섬유유연제·린스" data-track-kind="search">최저가 보기</a>
       </div>
       <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">휴대용 미스트</div>
           <div class="ki-why">외출 전 들고 다니며 한 번씩 뿌리기 좋습니다.</div>
         </div>
-        <a class="buy" href="https://www.coupang.com/np/search?q=%ED%9C%B4%EB%8C%80%EC%9A%A9+%EB%AF%B8%EC%8A%A4%ED%8A%B8" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="https://www.coupang.com/np/search?q=%ED%9C%B4%EB%8C%80%EC%9A%A9+%EB%AF%B8%EC%8A%A4%ED%8A%B8" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="winter-static-electricity" data-track-item="휴대용 미스트" data-track-kind="search">최저가 보기</a>
       </div>
         </div>
         <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격·재고는 판매처 기준이며, 집에 있는 것으로 대체 가능한 품목은 그대로 쓰셔도 됩니다.</p>
@@ -224,6 +224,57 @@
     <p style="margin-top:6px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 </footer>
+<script>
+/* 쿠팡 파트너스 클릭 추적 훅 — 기록만 하고 이동은 그대로 둔다. */
+function salimTrackCoupangClick(ev) {
+  try {
+    var el = ev.target;
+    if (!el || !el.closest) el = el && el.parentElement;
+    var a = el && el.closest ? el.closest('a[data-track-item]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('coupang.com') === -1) return;
+    var recipe = a.getAttribute('data-track-recipe') || '';
+    var item = a.getAttribute('data-track-item') || '';
+    var kind = a.getAttribute('data-track-kind') || '';
+    var d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var P = 'salim:coupang:';
+    function bump(k) {
+      try {
+        var n = parseInt(window.localStorage.getItem(k) || '0', 10);
+        window.localStorage.setItem(k, String((isNaN(n) ? 0 : n) + 1));
+      } catch (e) {}
+    }
+    bump(P + 'total');
+    bump(P + 'day:' + day);
+    if (recipe) { bump(P + 'recipe:' + recipe); bump(P + 'day:' + day + ':recipe:' + recipe); }
+    if (item) bump(P + 'item:' + item);
+    try {
+      window.localStorage.setItem(P + 'last', day + 'T' + d.toTimeString().slice(0, 8));
+    } catch (e) {}
+
+    var endpoint = window.SALIM_TRACK_ENDPOINT || '';
+    if (!endpoint) return;   /* 엔드포인트가 없으면 조용히 로컬 기록만 남긴다 */
+    var payload = JSON.stringify({
+      t: 'coupang_click', recipe: recipe, item: item, kind: kind,
+      href: href, day: day, ts: d.getTime(), path: window.location.pathname
+    });
+    try {
+      if (window.navigator && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(endpoint, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(endpoint, { method: 'POST', body: payload, keepalive: true,
+        headers: { 'Content-Type': 'application/json' } })
+        .catch(function () {});
+    } catch (e) {}
+  } catch (e) { /* 추적 실패는 조용히 무시 — 링크 이동에는 영향 없음 */ }
+}
+document.addEventListener('click', salimTrackCoupangClick, true);
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c537b9f5a5c4196b382f9df70f1d629"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

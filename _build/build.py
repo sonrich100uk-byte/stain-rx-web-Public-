@@ -93,6 +93,66 @@ CP_FIT_JS = """<script>
 </script>"""
 
 
+# ── 쿠팡 링크 클릭 추적 훅 (처방 페이지 하단에 삽입) ──
+# 1) 클릭 시 localStorage 에 날짜·회차·품목별 카운터를 남긴다.
+# 2) 향후 Workers KV 엔드포인트(/api/track)가 생기면 sendBeacon 으로 조용히 보낸다.
+#    주소는 window.SALIM_TRACK_ENDPOINT 로 켠다. 비어 있으면 전송하지 않는다(지금 상태).
+# 3) 무슨 일이 있어도 링크 이동은 막지 않는다: capture 단계에서 읽기만 하고
+#    preventDefault 를 부르지 않으며, 모든 처리는 try/catch 로 감싼다.
+# ※ href(link.coupang.com 단축 링크)는 절대 건드리지 않는다 — 파트너스 트래킹 보존.
+SALIM_TRACK_JS = """<script>
+/* 쿠팡 파트너스 클릭 추적 훅 — 기록만 하고 이동은 그대로 둔다. */
+function salimTrackCoupangClick(ev) {
+  try {
+    var el = ev.target;
+    if (!el || !el.closest) el = el && el.parentElement;
+    var a = el && el.closest ? el.closest('a[data-track-item]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('coupang.com') === -1) return;
+    var recipe = a.getAttribute('data-track-recipe') || '';
+    var item = a.getAttribute('data-track-item') || '';
+    var kind = a.getAttribute('data-track-kind') || '';
+    var d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var P = 'salim:coupang:';
+    function bump(k) {
+      try {
+        var n = parseInt(window.localStorage.getItem(k) || '0', 10);
+        window.localStorage.setItem(k, String((isNaN(n) ? 0 : n) + 1));
+      } catch (e) {}
+    }
+    bump(P + 'total');
+    bump(P + 'day:' + day);
+    if (recipe) { bump(P + 'recipe:' + recipe); bump(P + 'day:' + day + ':recipe:' + recipe); }
+    if (item) bump(P + 'item:' + item);
+    try {
+      window.localStorage.setItem(P + 'last', day + 'T' + d.toTimeString().slice(0, 8));
+    } catch (e) {}
+
+    var endpoint = window.SALIM_TRACK_ENDPOINT || '';
+    if (!endpoint) return;   /* 엔드포인트가 없으면 조용히 로컬 기록만 남긴다 */
+    var payload = JSON.stringify({
+      t: 'coupang_click', recipe: recipe, item: item, kind: kind,
+      href: href, day: day, ts: d.getTime(), path: window.location.pathname
+    });
+    try {
+      if (window.navigator && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(endpoint, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(endpoint, { method: 'POST', body: payload, keepalive: true,
+        headers: { 'Content-Type': 'application/json' } })
+        .catch(function () {});
+    } catch (e) {}
+  } catch (e) { /* 추적 실패는 조용히 무시 — 링크 이동에는 영향 없음 */ }
+}
+document.addEventListener('click', salimTrackCoupangClick, true);
+</script>"""
+
+
 def coupang_banner(title):
     """모바일에서도 가로 넘침이 없는 쿠팡 파트너스 다이나믹 배너 + 필수 대가성 문구."""
     return (
@@ -433,13 +493,16 @@ def build_recipe(it):
     kit_html = []
     for name, why in it["items"]:
         # 쿠팡 파트너스 단축 링크가 있는 품목은 그 링크를, 없으면 일반 검색 URL 을 쓴다
-        href = COUPANG_LINKS.get(name) or ("https://www.coupang.com/np/search?q=" + quote_plus(name))
+        # (href 는 추적용으로도 변형하지 않는다 — data-track-* 속성만 덧붙인다)
+        short = COUPANG_LINKS.get(name)
+        href = short or ("https://www.coupang.com/np/search?q=" + quote_plus(name))
+        kind = "short" if short else "search"
         kit_html.append(f"""      <div class="kit-item">
         <div class="ki-body">
           <div class="ki-name">{esc(name)}</div>
           <div class="ki-why">{esc(why)}</div>
         </div>
-        <a class="buy" href="{href}" target="_blank" rel="nofollow sponsored noopener">최저가 보기</a>
+        <a class="buy" href="{href}" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="{slug}" data-track-item="{esc(name)}" data-track-kind="{kind}">최저가 보기</a>
       </div>""")
     kit_html = "\n".join(kit_html)
 
@@ -542,6 +605,7 @@ def build_recipe(it):
   </div>
 </main>
 {footer(base="../")}
+{SALIM_TRACK_JS}
 {CF_ANALYTICS}
 </body>
 </html>
