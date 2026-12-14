@@ -54,5 +54,27 @@ LINKS = {
     "굵은 빨대(버블티 빨대)": "https://link.coupang.com/a/jtyyakQEvI",
     "버블티 빨대": "https://link.coupang.com/a/jtyyakQEvI",
     "굵은 빨대": "https://link.coupang.com/a/jtyyakQEvI",
+    # ── 우선순위 품목 7종 (2026-12-14 추가) ──
+    # 코멧 홈 메쉬 사각 세탁망 3종 세트 (4523384108)
+    "세탁망": "https://link.coupang.com/a/jtyGYgR92W",
+    # 인글로우 스테인리스 계량 스푼 5종 세트 (8705839203)
+    "계량스푼": "https://link.coupang.com/a/jtyIZMHeZE",
+    # 프로그 고운 아가베 천연펄프 수세미 6개입 (6185521778)
+    "부드러운 수세미": "https://link.coupang.com/a/jtAnK2ABEa",
+    # 플레이왁스 스티커 리무버 타르 제거제 500ml (7551867093)
+    "스티커 제거제 스프레이": "https://link.coupang.com/a/jtAq75JMv6",
+    # 그린 소독용 에탄올 1L (178970876) — 스프레이·알코올 두 키명에 함께 연결
+    "소독용 에탄올 스프레이": "https://link.coupang.com/a/jtAtuhrmSa",
+    "소독용 알코올(에탄올)": "https://link.coupang.com/a/jtAtuhrmSa",
+    # Core All Kitchen 메쉬 빨래 니트 건조대 2단 (9726267059) — 니트 평건조·건조대
+    "평건조 망": "https://link.coupang.com/a/jtAwdnoDu0",
+    "건조대": "https://link.coupang.com/a/jtAwdnoDu0",
+    # 힘좋은 세탁볼 1+1 패딩세탁볼 런드리볼 (9783075406) — 패딩 솜 풀기 단계
+    "빈 페트병 2개": "https://link.coupang.com/a/jtAyx60voO",
+    # 월드크린 빨대솔 10종 세트 (8308520796) — 틈새·병 안쪽 세척솔
+    "실리콘 병솔": "https://link.coupang.com/a/jtAEggrgbs",
+    "마른 칫솔": "https://link.coupang.com/a/jtAEggrgbs",
+    # CLEVENA 지퍼 윤활제 그리스 (9827990010) — 무색 양초 대용 윤활제
+    "무색 양초": "https://link.coupang.com/a/jtAGI5Y9YW",
 }
 
