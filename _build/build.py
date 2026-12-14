@@ -16,10 +16,11 @@ from data_c import C
 from data_d import D
 from data_e import E
 from data_f import F
+from data_g import G
 from coupang_links import LINKS as COUPANG_LINKS
 
-ITEMS = A + B + C + D + E + F
-assert len(ITEMS) == 37, len(ITEMS)
+ITEMS = A + B + C + D + E + F + G
+assert len(ITEMS) == 39, len(ITEMS)
 N = len(ITEMS)
 
 SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
@@ -34,7 +35,8 @@ ISO = {1: "PT30M", 2: "PT10M", 3: "PT1H", 4: "PT30M", 5: "PT1H", 6: "PT10M", 7: 
        29: "PT10M", 30: "PT15M", 31: "PT15M", 32: "PT10M",
        33: "PT1M", 34: "PT3M", 35: "PT10M", 36: "PT1M", 37: "PT1M", 38: "PT1M",
        39: "PT3M", 40: "PT1M",
-       41: "PT15M", 42: "PT10M", 43: "PT10M", 44: "PT15M"}
+       41: "PT15M", 42: "PT10M", 43: "PT10M", 44: "PT15M",
+       45: "PT1M", 46: "PT3M"}
 
 # ── 쿠팡 파트너스 다이나믹 배너 (id 1065348 / trackingCode AF5977696) ──
 CP_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
