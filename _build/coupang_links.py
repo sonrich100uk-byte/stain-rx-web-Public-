@@ -50,4 +50,9 @@ LINKS = {
     "중성 주방세제": "https://link.coupang.com/a/jojVnH2OEC",
     "실리콘 틈새 브러시": "https://link.coupang.com/a/joj30XNT8S",
     "수전 발수 코팅제": "https://link.coupang.com/a/jokycHqT5U",
+    # ── 041화 세면대 막힘 품목 (2026-12-14 추가) ──
+    "굵은 빨대(버블티 빨대)": "https://link.coupang.com/a/jtyyakQEvI",
+    "버블티 빨대": "https://link.coupang.com/a/jtyyakQEvI",
+    "굵은 빨대": "https://link.coupang.com/a/jtyyakQEvI",
 }
+
