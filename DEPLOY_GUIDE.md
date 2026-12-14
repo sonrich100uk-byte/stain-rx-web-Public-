@@ -4,7 +4,7 @@
 GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, **Cloudflare Workers** 에 연결되어 `main` 푸시만 하면 자동으로 다시 배포됩니다.
 
 - 지금 주소(운영): **https://stain-rx-web.1min-salim-kr.workers.dev**
-- 사이트 구성: 메인 1장 + 처방 페이지 33장 · sitemap 주소 34개
+- 사이트 구성: 메인 1장 + 처방 페이지 37장 · sitemap 주소 38개
 - 비용: Cloudflare Workers 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
 - 정식 주소(canonical) 기본값: `https://stain-rx-web.1min-salim-kr.workers.dev`
@@ -117,7 +117,7 @@ python3 set_domain.py https://내주소.workers.dev
 
 ```
 stain-rx-web/
-├─ index.html                 메인 (검색 + 공간/상황 필터 + 33장 카드)
+├─ index.html                 메인 (검색 + 공간/상황 필터 + 37장 카드)
 ├─ recipes/
 │   ├─ burnt-pot.html                 탄 냄비 바닥
 │   ├─ kimchi-container-stain.html    김치통 양념 배임
@@ -125,12 +125,16 @@ stain-rx-web/
 │   ├─ winter-static-electricity.html 겨울 정전기
 │   ├─ window-condensation.html       창문 결로
 │   ├─ black-coat-lint.html           코트 먼지·털
+│   ├─ sink-drain-clog.html           막힌 세면대
+│   ├─ oil-stain-clothes.html         옷 기름얼룩
+│   ├─ towel-absorb-restore.html      뻣뻣한 수건
+│   ├─ clay-pot-detergent.html        뚝배기 세제 거품
 ├─ assets/
 │   ├─ style.css              공통 디자인
 │   ├─ favicon.svg
 │   ├─ img/*.jpg              카드·본문 이미지 (720×1280)
 │   └─ og/*.jpg               공유 카드 이미지 (1200×630)
-├─ sitemap.xml                주소 34개
+├─ sitemap.xml                주소 38개
 ├─ _redirects                 정리한 옛 주소 → 메인 301
 ├─ robots.txt
 ├─ wrangler.jsonc             Cloudflare Workers 배포 설정
@@ -155,7 +159,7 @@ stain-rx-web/
 
 ## 9. 마지막 체크리스트
 
-- [ ] `https://stain-rx-web.1min-salim-kr.workers.dev` 접속 → 메인 화면 정상 (카드 33장)
+- [ ] `https://stain-rx-web.1min-salim-kr.workers.dev` 접속 → 메인 화면 정상 (카드 37장)
 - [ ] 카드 하나 눌러서 처방 페이지 정상 (이미지·버튼 포함)
 - [ ] 검색창에 `어그부츠`·`가습기`·`성에` 를 넣어 해당 처방이 나오는지 확인
 - [ ] 주소가 `stain-rx-web.1min-salim-kr.workers.dev` 와 다르면 3번 단계(주소 바꾸기) 완료

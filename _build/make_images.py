@@ -9,7 +9,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(ROOT)
-DL = os.path.dirname(SITE)  # .../downloads
+DL = os.path.dirname(SITE)  # .../downloads (예전 배치)
+if not os.path.isdir(os.path.join(DL, "fonts")):
+    _alt = os.path.join(os.path.dirname(DL), "downloads")
+    if os.path.isdir(_alt):
+        DL = _alt  # 저장소가 repos/ 로 옮겨진 뒤: 워크스페이스 downloads/ 를 쓴다
 IMG_DIR = os.path.join(SITE, "assets", "img")
 OG_DIR = os.path.join(SITE, "assets", "og")
 FONT_EB = os.path.join(DL, "fonts", "NanumSquareRoundEB.ttf")
@@ -21,8 +25,9 @@ from data_b import B
 from data_c import C
 from data_d import D
 from data_e import E
+from data_f import F
 
-ITEMS = A + B + C + D + E
+ITEMS = A + B + C + D + E + F
 
 BRAND = (14, 143, 102)
 INK = (20, 24, 31)

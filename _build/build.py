@@ -15,16 +15,17 @@ from data_b import B
 from data_c import C
 from data_d import D
 from data_e import E
+from data_f import F
 from coupang_links import LINKS as COUPANG_LINKS
 
-ITEMS = A + B + C + D + E
-assert len(ITEMS) == 33, len(ITEMS)
+ITEMS = A + B + C + D + E + F
+assert len(ITEMS) == 37, len(ITEMS)
 N = len(ITEMS)
 
 SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
 BRAND = "1초 얼룩·살림 처방기"
 CHANNEL = "1분 살림치트키"
-TODAY = "2026-12-12"
+TODAY = "2026-12-14"
 
 ISO = {1: "PT30M", 2: "PT10M", 3: "PT1H", 4: "PT30M", 5: "PT1H", 6: "PT10M", 7: "PT5M",
        8: "PT10M", 9: "PT10M", 10: "PT5M", 11: "PT5M", 12: "PT5M", 13: "PT1M", 14: "PT5M",
@@ -32,7 +33,8 @@ ISO = {1: "PT30M", 2: "PT10M", 3: "PT1H", 4: "PT30M", 5: "PT1H", 6: "PT10M", 7: 
        22: "PT1M", 23: "PT5M", 24: "PT1M", 25: "PT5M", 26: "PT10M", 27: "PT5M", 28: "PT5M",
        29: "PT10M", 30: "PT15M", 31: "PT15M", 32: "PT10M",
        33: "PT1M", 34: "PT3M", 35: "PT10M", 36: "PT1M", 37: "PT1M", 38: "PT1M",
-       39: "PT3M", 40: "PT1M"}
+       39: "PT3M", 40: "PT1M",
+       41: "PT15M", 42: "PT10M", 43: "PT10M", 44: "PT15M"}
 
 # ── 쿠팡 파트너스 다이나믹 배너 (id 1065348 / trackingCode AF5977696) ──
 CP_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
