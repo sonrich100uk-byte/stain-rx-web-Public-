@@ -4,7 +4,7 @@
 GitHub 저장소(`sonrich100uk-byte/stain-rx-web-Public-`)에 올라가 있고, **Cloudflare Workers** 에 연결되어 `main` 푸시만 하면 자동으로 다시 배포됩니다.
 
 - 지금 주소(운영): **https://stain-rx-web.1min-salim-kr.workers.dev**
-- 사이트 구성: 메인 1장 + 처방 페이지 37장 · sitemap 주소 38개
+- 사이트 구성: 메인 1장 + 처방 페이지 39장 · sitemap 주소 40개
 - 비용: Cloudflare Workers 무료 플랜 (정적 파일 요청·대역폭 무료)
 - 준비물: Cloudflare 계정(무료) · GitHub 저장소 또는 이 폴더 / `stain_rx_web.zip`
 - 정식 주소(canonical) 기본값: `https://stain-rx-web.1min-salim-kr.workers.dev`
