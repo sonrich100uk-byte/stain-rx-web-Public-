@@ -104,7 +104,41 @@ python3 set_domain.py https://내주소.workers.dev
 
 ---
 
-## 6. 고치고 다시 올리기
+## 6-1. 방문·클릭 자동 집계 켜기 (worker.js + KV)
+
+이제 이 사이트는 **정적 파일 + `worker.js`(Cloudflare Workers)** 로 배포됩니다.
+`worker.js` 는 `/api/*` 만 맡고, 나머지 요청은 지금처럼 정적 파일을 그대로 서빙합니다.
+
+| 주소 | 하는 일 |
+|---|---|
+| `POST /api/track` | 처방 페이지의 방문·‘최저가 보기’ 클릭을 받아 하루치로 셉니다 (봇·프리페치는 제외) |
+| `GET /api/stats?days=7` | 최근 1~14일 일별 방문·클릭·상위 회차·상위 품목 (기본 7일) |
+| `GET /api/health` | KV 가 붙었는지, 오늘 숫자가 얼마인지 확인 |
+
+> KV 가 아직 없어도 **사이트는 정상 동작**합니다. 그때는 `/api/track` 이 `{"ok":true,"stored":false,"reason":"no_kv"}` 로 조용히 답하고, `/api/stats` 는 `kv_connected:false` 를 돌려줍니다.
+
+### KV 저장소 만드는 순서 (한 번만)
+
+1. https://dash.cloudflare.com → 왼쪽 **Workers & Pages** → **KV** → **Create instance**(또는 Create namespace).
+2. 이름: `STAIN_RX_STATS` (아무 이름이나 괜찮습니다) → 생성.
+3. 목록에서 그 KV 를 눌러 **Namespace ID** 를 복사합니다.
+4. 저장소의 `wrangler.jsonc` 에서 아래 두 줄의 `//` 주석을 풀고 `<KV_NAMESPACE_ID>` 자리에 붙여 넣습니다.
+
+   ```jsonc
+   "kv_namespaces": [
+     { "binding": "STATS_KV", "id": "여기에-복사한-ID" }
+   ]
+   ```
+
+5. 커밋·푸시(또는 `npx wrangler deploy --assets=.`) → 다시 배포됩니다.
+6. `https://stain-rx-web.1min-salim-kr.workers.dev/api/health` 를 열어 `"kv_connected": true` 가 나오면 켜진 것입니다.
+7. 이후 미니앱 **‘살림 웹툴 & 쿠파스 퍼널’** 이 7일치 숫자를 자동으로 읽어 갑니다(주문·수익만 직접 입력).
+
+> 무료 플랜 KV 쓰기 한도는 하루 1,000회입니다. 방문·클릭이 그보다 많아지면 집계가 일부 빠질 수 있으니, 그때는 유료 플랜이나 D1 으로 옮기면 됩니다.
+
+---
+
+## 7. 고치고 다시 올리기
 
 - GitHub에 연결해 두면: 파일을 수정해 `main` 브랜치에 커밋·푸시 → 자동 재배포.
 - 폴더를 직접 올리는 방식이면: Cloudflare 프로젝트 → **Create new deployment** → 폴더 다시 업로드.
@@ -135,9 +169,11 @@ stain-rx-web/
 │   ├─ img/*.jpg              카드·본문 이미지 (720×1280)
 │   └─ og/*.jpg               공유 카드 이미지 (1200×630)
 ├─ sitemap.xml                주소 38개
+├─ worker.js                  /api/track · /api/stats (방문·클릭 집계)
 ├─ _redirects                 정리한 옛 주소 → 메인 301
 ├─ robots.txt
-├─ wrangler.jsonc             Cloudflare Workers 배포 설정
+├─ wrangler.jsonc             Cloudflare Workers 배포 설정 (main·assets·KV)
+├─ _build/                    생성기·검수 스크립트 (배포에는 영향 없음)
 ├─ DEPLOY_GUIDE.md            이 문서
 └─ set_domain.py              주소 일괄 변경 도우미
 ```

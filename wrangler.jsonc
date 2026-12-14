@@ -1,8 +1,21 @@
 {
   "name": "stain-rx-web",
+  "main": "worker.js",
   "compatibility_date": "2025-12-01",
+
+  // 정적 사이트(index.html, recipes/*.html, assets/*)는 이 디렉터리를 그대로 올린다.
+  // worker.js 는 /api/* 만 처리하고 나머지는 env.ASSETS.fetch 로 넘긴다.
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS"
   },
+
+  // 방문·클릭 집계용 KV — 아직 네임스페이스 ID를 받지 않아 바인딩하지 않았다.
+  // Cloudflare 대시보드 → Workers & Pages → KV → Create namespace (예: STAIN_RX_STATS) 로 만들고
+  // 아래 줄의 주석을 풀어 ID를 채우면 /api/track 저장과 /api/stats 집계가 켜진다.
+  // "kv_namespaces": [
+  //   { "binding": "STATS_KV", "id": "<KV_NAMESPACE_ID>" }
+  // ],
+
   "workers_dev": true
 }

@@ -516,6 +516,42 @@
   apply();
 })();
 </script>
+<script>
+/* 방문 기록 — Cloudflare Workers /api/track 으로 조용히 한 번 보낸다. */
+window.SALIM_TRACK_ENDPOINT = "/api/track";
+(function () {
+  try {
+    var ep = window.SALIM_TRACK_ENDPOINT || "";
+    if (!ep) return;
+    var path = window.location.pathname || "/";
+    var recipe = "index";
+    var m = path.match(/\/recipes\/([^\/]+?)(?:\.html)?$/);
+    if (m) recipe = m[1];
+    var seen = "salim:seen:" + path;
+    try {
+      if (window.sessionStorage) {
+        if (sessionStorage.getItem(seen)) return;   /* 같은 탭 새로고침은 한 번만 */
+        sessionStorage.setItem(seen, "1");
+      }
+    } catch (e) {}
+    var payload = JSON.stringify({
+      type: "visit", recipe: recipe, path: path,
+      ref: (document.referrer || "").slice(0, 200)
+    });
+    try {
+      if (window.navigator && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: "application/json" });
+        if (navigator.sendBeacon(ep, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(ep, { method: "POST", body: payload, keepalive: true,
+        headers: { "Content-Type": "application/json" } })
+        .catch(function () {});
+    } catch (e) {}
+  } catch (e) { /* 방문 기록 실패는 조용히 무시 — 페이지에는 영향 없음 */ }
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c537b9f5a5c4196b382f9df70f1d629"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

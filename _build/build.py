@@ -93,10 +93,54 @@ CP_FIT_JS = """<script>
 </script>"""
 
 
+# ── 방문 1회 기록 (index.html · recipes/*.html 하단에 삽입) ──
+# 1) window.SALIM_TRACK_ENDPOINT 를 켠다 → 아래 클릭 훅도 같은 주소로 보낸다.
+# 2) 페이지가 열리면 { type: "visit", recipe } 를 sendBeacon 으로 한 번 보낸다.
+#    (sessionStorage 로 같은 탭 새로고침 중복만 줄인다)
+# 3) 엔드포인트가 없거나(404) 실패하면 조용히 넘어간다 — 페이지 동작에는 영향 없음.
+SALIM_VISIT_JS = """<script>
+/* 방문 기록 — Cloudflare Workers /api/track 으로 조용히 한 번 보낸다. */
+window.SALIM_TRACK_ENDPOINT = "/api/track";
+(function () {
+  try {
+    var ep = window.SALIM_TRACK_ENDPOINT || "";
+    if (!ep) return;
+    var path = window.location.pathname || "/";
+    var recipe = "index";
+    var m = path.match(/\\/recipes\\/([^\\/]+?)(?:\\.html)?$/);
+    if (m) recipe = m[1];
+    var seen = "salim:seen:" + path;
+    try {
+      if (window.sessionStorage) {
+        if (sessionStorage.getItem(seen)) return;   /* 같은 탭 새로고침은 한 번만 */
+        sessionStorage.setItem(seen, "1");
+      }
+    } catch (e) {}
+    var payload = JSON.stringify({
+      type: "visit", recipe: recipe, path: path,
+      ref: (document.referrer || "").slice(0, 200)
+    });
+    try {
+      if (window.navigator && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: "application/json" });
+        if (navigator.sendBeacon(ep, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(ep, { method: "POST", body: payload, keepalive: true,
+        headers: { "Content-Type": "application/json" } })
+        .catch(function () {});
+    } catch (e) {}
+  } catch (e) { /* 방문 기록 실패는 조용히 무시 — 페이지에는 영향 없음 */ }
+})();
+</script>"""
+
+
 # ── 쿠팡 링크 클릭 추적 훅 (처방 페이지 하단에 삽입) ──
 # 1) 클릭 시 localStorage 에 날짜·회차·품목별 카운터를 남긴다.
-# 2) 향후 Workers KV 엔드포인트(/api/track)가 생기면 sendBeacon 으로 조용히 보낸다.
-#    주소는 window.SALIM_TRACK_ENDPOINT 로 켠다. 비어 있으면 전송하지 않는다(지금 상태).
+# 2) 같은 클릭을 Workers KV 엔드포인트(/api/track)로도 보낸다.
+#    주소는 SALIM_VISIT_JS 가 켜 두는 window.SALIM_TRACK_ENDPOINT 다(→ "/api/track").
+#    비어 있으면 전송하지 않는다.
 # 3) 무슨 일이 있어도 링크 이동은 막지 않는다: capture 단계에서 읽기만 하고
 #    preventDefault 를 부르지 않으며, 모든 처리는 try/catch 로 감싼다.
 # ※ href(link.coupang.com 단축 링크)는 절대 건드리지 않는다 — 파트너스 트래킹 보존.
@@ -133,7 +177,7 @@ function salimTrackCoupangClick(ev) {
     var endpoint = window.SALIM_TRACK_ENDPOINT || '';
     if (!endpoint) return;   /* 엔드포인트가 없으면 조용히 로컬 기록만 남긴다 */
     var payload = JSON.stringify({
-      t: 'coupang_click', recipe: recipe, item: item, kind: kind,
+      type: 'click', recipe: recipe, item: item, kind: kind,
       href: href, day: day, ts: d.getTime(), path: window.location.pathname
     });
     try {
@@ -419,6 +463,7 @@ def build_index():
   apply();
 }})();
 </script>
+{SALIM_VISIT_JS}
 {CF_ANALYTICS}
 </body>
 </html>
@@ -605,6 +650,7 @@ def build_recipe(it):
   </div>
 </main>
 {footer(base="../")}
+{SALIM_VISIT_JS}
 {SALIM_TRACK_JS}
 {CF_ANALYTICS}
 </body>
