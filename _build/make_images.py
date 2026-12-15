@@ -26,8 +26,9 @@ from data_c import C
 from data_d import D
 from data_e import E
 from data_f import F
+from data_g import G
 
-ITEMS = A + B + C + D + E + F
+ITEMS = A + B + C + D + E + F + G
 
 BRAND = (14, 143, 102)
 INK = (20, 24, 31)
