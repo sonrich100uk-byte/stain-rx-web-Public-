@@ -235,6 +235,63 @@ def url(slug=None):
     return SITE + "/" if slug is None else SITE + "/recipes/" + slug + ".html"
 
 
+# ── 2안(2026-12-16) 표시용 도우미 ──────────────────────────────
+# 전(왼)·후(오른) 좌우 분할 이미지. 나머지는 전(위)·후(아래) 분할(y≈800 경계).
+LR_SLUGS = {"burnt-pot", "padding-fluff-restore"}
+# 홈 상단 '🔥 지금 많이 찾는 처방' 3장 (2안 시안 그대로 · 12-16 방문·클릭 상위와 일치)
+TOP3 = [
+    ("burnt-pot", "탄 냄비 바닥"),
+    ("kimchi-container-stain", "김치통 양념 배임"),
+    ("shirt-sweat-stain", "흰 셔츠 땀얼룩"),
+]
+# 재료 칩 — 카드 검색 텍스트(제목·훅·키워드·준비물·요약·실패·주의·순서·FAQ)에서 찾는다
+ING_CHIPS = ["베이킹소다", "구연산", "과탄산소다", "락스", "식초", "알코올"]
+
+
+def short_time(t):
+    """'5분 끓이기' → '5분' · '찬물에 30초 문지르기' → '30초' (목록·카드용 짧은 시간)."""
+    m = re.search(r"\d+\s*(?:시간|분|초)", t or "")
+    return m.group(0).replace(" ", "") if m else (t or "").split("+")[0].strip()
+
+
+def time_seconds(t):
+    """정렬용 최소 소요 시간(초)."""
+    best = None
+    for num, unit in re.findall(r"(\d+)\s*(시간|분|초)", t or ""):
+        sec = int(num) * {"시간": 3600, "분": 60, "초": 1}[unit]
+        if best is None or sec < best:
+            best = sec
+    return best if best is not None else 99999
+
+
+def crop_cls(it):
+    return " crop-lr" if it["slug"] in LR_SLUGS else ""
+
+
+def search_blob(it):
+    """검색·재료 칩 필터가 훑는 평문 텍스트(data-key)."""
+    parts = [it["title"], it["hook"], it.get("keys", ""), it["cat"], it["group"], it["time"],
+             it.get("seo_desc", ""), strip_tags(it["summary"]), strip_tags(it["ratio"]),
+             " ".join(n for n, _ in it["items"])]
+    for lead, txt in it.get("fails", []):
+        parts += [lead, txt]
+    for w in it.get("warn", []):
+        parts.append(w)
+    for s in it.get("steps", []):
+        parts.append(strip_tags(s))
+    for q, a in it.get("faq", []):
+        parts += [q, a]
+    return re.sub(r"\s+", " ", " ".join(parts)).strip()
+
+
+BLOBS = {it["slug"]: search_blob(it) for it in ITEMS}
+
+
+def ing_count(word):
+    w = word.lower()
+    return sum(1 for it in ITEMS if w in BLOBS[it["slug"]].lower())
+
+
 def head(title, desc, canonical, extra="", base=""):
     return f"""<!doctype html>
 <html lang="ko">
@@ -266,17 +323,217 @@ def head(title, desc, canonical, extra="", base=""):
 {extra}</head>"""
 
 
-def topbar(is_home=False, base=""):
-    link = "" if is_home else f'<a class="home-link" href="{base}index.html">전체 처방 목록</a>'
+def home_bar():
+    """홈 상단바 — 41편 배지 + ☰ 메뉴."""
     return f"""<a class="skip" href="#main">본문 바로가기</a>
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="logo" href="{base}index.html" aria-label="{BRAND} 홈">1</a>
-    <div class="name"><a href="{base}index.html" style="color:inherit;text-decoration:none">{BRAND}</a><small>{CHANNEL} {N}편에서 정리한 살림 레시피</small></div>
-    <span class="spacer"></span>
-    {link}
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="index.html" aria-label="{esc(BRAND)} 홈">1</a>
+    <a class="tname" href="index.html">{esc(BRAND)}</a>
+    <span class="grow"></span>
+    <span class="cnt" title="등록된 처방">{N}편</span>
+    <details class="menu">
+      <summary class="ibtn" aria-label="메뉴"><span aria-hidden="true">☰</span></summary>
+      <nav class="menu-pop" aria-label="사이트 메뉴">
+        <a href="#listTop">전체 처방 <b>{N}</b></a>
+        <a href="#notice">이용 안내</a>
+        <a href="#shop">쿠팡 살림용품</a>
+      </nav>
+    </details>
   </div>
 </header>"""
+
+
+def detail_bar(slug):
+    """상세 상단바 — 뒤로 · 찜(♡) · 공유(↗)만. 제목은 본문 h1 한 번."""
+    return f"""<a class="skip" href="#main">본문 바로가기</a>
+<header class="dbar">
+  <div class="dbar-in">
+    <a class="back" href="../index.html" aria-label="처방 목록으로 돌아가기"><span aria-hidden="true">‹</span></a>
+    <span class="grow"></span>
+    <button type="button" class="ibtn fav" id="favBtn" data-slug="{slug}" aria-pressed="false" aria-label="찜하기" title="찜하기">♡</button>
+    <button type="button" class="ibtn share" id="shareBtn" aria-label="공유하기" title="공유하기">↗</button>
+  </div>
+</header>"""
+
+
+# ── 홈 인터랙션: 검색 · 재료 칩 · 리스트/2열 그리드 · 정렬 ──
+HOME_JS = """<script>
+(function () {
+  var box = document.getElementById('grid');
+  if (!box) return;
+  var cards = Array.prototype.slice.call(box.querySelectorAll('.row'));
+  var q = document.getElementById('q');
+  var qBtn = document.getElementById('qBtn');
+  var count = document.getElementById('count');
+  var titleText = document.getElementById('titleText');
+  var empty = document.getElementById('empty');
+  var sortSel = document.getElementById('sortSel');
+  var state = { ing: '전체', view: 'list', sort: 'pop' };
+
+  try {
+    var sv = window.localStorage && localStorage.getItem('salim:view');
+    if (sv === 'grid' || sv === 'list') state.view = sv;
+  } catch (e) {}
+
+  function applyView() {
+    box.classList.toggle('is-grid', state.view === 'grid');
+    var btns = document.querySelectorAll('#viewToggle .v');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].dataset.view === state.view;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function apply() {
+    var kw = (q.value || '').trim().toLowerCase().replace(/\\s+/g, ' ');
+    var ing = state.ing.toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var k = (c.dataset.key || '').toLowerCase();
+      var on = (state.ing === '전체' || k.indexOf(ing) > -1) && (!kw || k.indexOf(kw) > -1);
+      c.hidden = !on;
+      c.style.display = on ? '' : 'none';
+      if (on) shown++;
+    });
+    count.textContent = shown;
+    if (titleText) {
+      titleText.textContent = state.ing !== '전체' ? state.ing + ' 처방' : (kw ? '검색 결과' : '전체 처방');
+    }
+    empty.hidden = shown !== 0;
+  }
+
+  function sortCards() {
+    var arr = cards.slice();
+    if (state.sort === 'name') {
+      arr.sort(function (a, b) { return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ko'); });
+    } else if (state.sort === 'time') {
+      arr.sort(function (a, b) { return (+a.dataset.secs - +b.dataset.secs) || (+a.dataset.pop - +b.dataset.pop); });
+    } else {
+      arr.sort(function (a, b) { return +a.dataset.pop - +b.dataset.pop; });
+    }
+    arr.forEach(function (c) { box.insertBefore(c, empty); });
+  }
+
+  var chips = document.querySelectorAll('#ingChips .ichip');
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.ing = b.dataset.ing;
+      chips.forEach(function (o) {
+        var on = o === b;
+        o.classList.toggle('on', on);
+        o.setAttribute('aria-pressed', String(on));
+      });
+      apply();
+      var top = document.getElementById('listTop');
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  document.querySelectorAll('#viewToggle .v').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.view = b.dataset.view;
+      try { localStorage.setItem('salim:view', state.view); } catch (e) {}
+      applyView();
+    });
+  });
+
+  if (sortSel) sortSel.addEventListener('change', function () {
+    state.sort = sortSel.value;
+    sortCards();
+  });
+
+  function go() {
+    apply();
+    if (q.blur) q.blur();
+    var top = document.getElementById('listTop');
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); go(); }
+  });
+  if (qBtn) qBtn.addEventListener('click', go);
+
+  try {
+    var menu = document.querySelector('header .menu');
+    if (menu) {
+      document.addEventListener('click', function (ev) {
+        if (menu.open && !menu.contains(ev.target)) menu.open = false;
+      });
+      menu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { menu.open = false; });
+      });
+    }
+  } catch (e) {}
+
+  applyView();
+  sortCards();
+  apply();
+})();
+</script>"""
+
+
+# ── 상세 인터랙션: 찜(♡) · 공유(↗) ──
+DETAIL_UI_JS = """<script>
+(function () {
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+
+  var fav = document.getElementById('favBtn');
+  if (fav) {
+    var slug = fav.getAttribute('data-slug') || '';
+    var KEY = 'salim:fav:' + slug;
+    try {
+      if (localStorage.getItem(KEY) === '1') {
+        fav.classList.add('on');
+        fav.setAttribute('aria-pressed', 'true');
+        fav.setAttribute('aria-label', '찜 해제');
+        fav.textContent = '♥';
+      }
+    } catch (e) {}
+    fav.addEventListener('click', function () {
+      var on = !fav.classList.contains('on');
+      fav.classList.toggle('on', on);
+      fav.setAttribute('aria-pressed', String(on));
+      fav.setAttribute('aria-label', on ? '찜 해제' : '찜하기');
+      fav.textContent = on ? '♥' : '♡';
+      try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
+      toast(on ? '찜했어요. 다시 오면 ♥로 표시돼요.' : '찜을 풀었어요.');
+    });
+  }
+
+  var sh = document.getElementById('shareBtn');
+  if (sh) {
+    sh.addEventListener('click', function () {
+      var url = window.location.href.split('#')[0];
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: url }).catch(function () {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요.'); },
+          function () { toast('주소창의 링크를 복사해 주세요.'); });
+      } else {
+        toast('주소창의 링크를 복사해 주세요.');
+      }
+    });
+  }
+})();
+</script>"""
 
 
 def footer(base=""):
@@ -292,24 +549,40 @@ def footer(base=""):
 
 # ─────────────────────────────────────────── index
 def build_index():
-    cards = []
-    for it in ITEMS:
-        key = "%s %s %s %s %s" % (it["title"], it["hook"], it["keys"], it["cat"], it["group"])
-        cards.append(f"""    <a class="card" href="recipes/{it['slug']}.html" data-cat="{it['cat']}" data-group="{it['group']}" data-key="{esc(key)}">
-      <div class="thumb"><img src="assets/img/{it['slug']}.jpg" alt="{esc(it['title'])} 처방 예시 이미지" width="720" height="1280"></div>
-      <div class="body">
-        <h3>{esc(it['title'])}</h3>
-        <p class="hook">{esc(it['hook'])}</p>
-        <div class="meta"><span class="tag">{it['cat']}</span><span class="tag time">⏱ {esc(it['time'])}</span></div>
-      </div>
-    </a>""")
+    by_slug = {it["slug"]: it for it in ITEMS}
 
-    cat_chips = "".join(
-        f'<button class="chip" data-filter="cat" data-value="{c}" aria-pressed="{"true" if c=="전체" else "false"}">{c}</button>'
-        for c in CATS)
-    grp_chips = "".join(
-        f'<button class="chip" data-filter="group" data-value="{g}" aria-pressed="{"true" if g=="전체" else "false"}">{GROUP_LABEL[g]}</button>'
-        for g in GROUPS)
+    rows = []
+    for idx, it in enumerate(ITEMS, 1):
+        kit_txt = " · ".join(n for n, _ in it["items"][:2])
+        rows.append(f"""    <a class="row card" href="recipes/{it['slug']}.html" data-cat="{esc(it['cat'])}" data-group="{esc(it['group'])}" data-key="{esc(BLOBS[it['slug']])}" data-title="{esc(it['title'])}" data-pop="{idx}" data-secs="{time_seconds(it['time'])}">
+      <div class="th"><img src="assets/img/{it['slug']}.jpg" alt="" width="144" height="144" loading="lazy" class="crop{crop_cls(it)}"></div>
+      <div class="rc">
+        <h3>{esc(it['title'])}</h3>
+        <div class="hk"><span class="x" aria-hidden="true">✕</span>{esc(it['hook'])}</div>
+        <div class="rmeta"><span class="tm">⏱ {esc(short_time(it['time']))}</span><span class="kit"><b>준비물</b><span class="knames">{esc(kit_txt)}</span></span></div>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>""")
+    rows_html = "\n".join(rows)
+
+    pops = []
+    for i, (slug, short_title) in enumerate(TOP3, 1):
+        it = by_slug[slug]
+        pops.append(f"""        <a class="pc" href="recipes/{slug}.html" aria-label="TOP {i} {esc(it['title'])}">
+          <div class="pimg"><img src="assets/img/{slug}.jpg" alt="" width="290" height="132" loading="lazy" class="crop{crop_cls(it)}"><span class="rank">TOP {i}</span></div>
+          <div class="pbody">
+            <h3>{esc(short_title)}</h3>
+            <div class="pmeta"><span class="ptime">⏱ {esc(short_time(it['time']))}</span><span class="pdot">·</span><span>준비물 {len(it['items'])}종</span></div>
+          </div>
+        </a>""")
+    pops_html = "\n".join(pops)
+
+    ing_chips = ['<button type="button" class="ichip on" data-ing="전체" aria-pressed="true">전체</button>']
+    for w in ING_CHIPS:
+        ing_chips.append(
+            f'<button type="button" class="ichip" data-ing="{esc(w)}" aria-pressed="false">{esc(w)}'
+            f'<span class="n">{ing_count(w)}</span></button>')
+    ing_html = "".join(ing_chips)
 
     ld = {
         "@context": "https://schema.org",
@@ -349,46 +622,50 @@ def build_index():
         f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n',
     ).replace("@@SLUG@@", "kimchi-container-stain")
 
-    body = f"""<body>
-{topbar(is_home=True)}
+    body = f"""<body class="home">
+{home_bar()}
 <main id="main">
   <div class="wrap">
-    <section class="hero">
-     <div class="hero-inner">
-      <div class="hero-copy">
-      <p class="eyebrow">🔎 급할 때 검색하는 살림 처방전</p>
-      <h1>얼룩·때·냄새,<br><em>1분</em> 안에 끝내는 처방</h1>
-      <p class="lead">“그 방법 해봤는데 안 되던데”에서 시작했습니다. 실패한 이유와 정확한 비율, 소재별 금지사항까지 함께 적었습니다.</p>
-      <div class="hero-stats">
-        <span class="stat"><b>{N}</b>가지 처방</span>
-        <span class="stat"><b>2D</b> 생활툰으로 정리</span>
-        <span class="stat">비율·순서·주의사항 포함</span>
-      </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <img src="assets/img/kimchi-container-stain.jpg" alt="" width="720" height="1280">
-        <img src="assets/img/ballpoint-ink.jpg" alt="" width="720" height="1280">
-        <img src="assets/img/tile-grout.jpg" alt="" width="720" height="1280">
-      </div>
-     </div>
-    </section>
-
     <div class="search">
-      <span class="ico" aria-hidden="true">🔍</span>
-      <input type="search" id="q" placeholder="김치통·볼펜·목때 검색" aria-label="처방 검색" autocomplete="off">
-      <p class="hint">예: <button type="button" data-jump="김치통">김치통</button> · <button type="button" data-jump="볼펜">볼펜</button> · <button type="button" data-jump="어그부츠">어그부츠</button> · <button type="button" data-jump="가습기">가습기</button> · <button type="button" data-jump="성에">성에</button></p>
+      <span class="ico" aria-hidden="true">🔎</span>
+      <input type="search" id="q" placeholder="김치통 · 볼펜 · 목때 · 물때 검색" aria-label="처방 검색" autocomplete="off">
+      <button type="button" class="hint" id="qBtn">검색</button>
     </div>
 
-    <section class="filters" aria-label="필터">
-      <div class="filter-row"><span class="filter-label">공간</span><div class="chips" id="catChips">{cat_chips}</div></div>
-      <div class="filter-row"><span class="filter-label">상황</span><div class="chips" id="grpChips">{grp_chips}</div></div>
+    <div class="ing" id="ingChips" role="group" aria-label="재료·준비물 빠른 필터">
+      {ing_html}
+    </div>
+
+    <section class="pop" aria-label="지금 많이 찾는 처방 TOP 3">
+      <div class="pop-h">
+        <h2>🔥 지금 많이 찾는 처방</h2>
+        <span class="more" aria-hidden="true">TOP 3 ›</span>
+      </div>
+      <div class="prow">
+{pops_html}
+      </div>
     </section>
 
-    <p class="result-line"><span><b id="count">{len(ITEMS)}</b>개 처방</span><span>최근 정리 {TODAY}</span></p>
+    <div class="lh" id="listTop">
+      <span class="l"><span id="titleText">전체 처방</span> <b id="count">{N}</b></span>
+      <span class="grow"></span>
+      <div class="vt" id="viewToggle" role="group" aria-label="보기 방식">
+        <button type="button" class="v on" data-view="list" aria-pressed="true" aria-label="리스트 보기">☰</button>
+        <button type="button" class="v" data-view="grid" aria-pressed="false" aria-label="2열 그리드 보기">▦</button>
+      </div>
+      <label class="sortwrap">
+        <span class="sr-only">정렬</span>
+        <select id="sortSel" class="sort" aria-label="정렬">
+          <option value="pop">인기순</option>
+          <option value="name">이름순</option>
+          <option value="time">시간순</option>
+        </select>
+      </label>
+    </div>
 
-    <div class="grid" id="grid">
-{chr(10).join(cards)}
-      <div class="empty" id="empty" hidden>찾는 처방이 없어요. 다른 단어로 검색하거나 필터를 ‘전체’로 바꿔 보세요.</div>
+    <div class="rows" id="grid">
+{rows_html}
+      <div class="empty" id="empty" hidden>찾는 처방이 없어요. 다른 단어로 검색하거나 재료 칩을 ‘전체’로 바꿔 보세요.</div>
     </div>
 
     <section class="notice" id="notice">
@@ -401,68 +678,13 @@ def build_index():
       </ul>
     </section>
 
-    <section class="section">
+    <section class="shop" id="shop">
 {coupang_banner('살림용품 추천, 쿠팡에서 보기')}
     </section>
   </div>
 </main>
 {footer()}
-<script>
-(function () {{
-  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
-  var q = document.getElementById('q');
-  var count = document.getElementById('count');
-  var empty = document.getElementById('empty');
-  var state = {{ cat: '전체', group: '전체' }};
-
-  function apply() {{
-    var kw = q.value.trim().toLowerCase().replace(/\\s+/g, ' ');
-    var shown = 0;
-    cards.forEach(function (c) {{
-      var okCat = state.cat === '전체' || c.dataset.cat === state.cat;
-      var okGrp = state.group === '전체' || c.dataset.group === state.group;
-      var okKw = !kw || c.dataset.key.toLowerCase().indexOf(kw) > -1;
-      var on = okCat && okGrp && okKw;
-      c.hidden = !on;
-      c.style.display = on ? '' : 'none';   // CSS 캐시가 남아 있어도 확실히 숨긴다
-      if (on) shown++;
-    }});
-    count.textContent = shown;
-    empty.hidden = shown !== 0;
-  }}
-
-  function bind(sel, key) {{
-    document.querySelectorAll(sel + ' .chip').forEach(function (b) {{
-      b.addEventListener('click', function () {{
-        state[key] = b.dataset.value;
-        document.querySelectorAll(sel + ' .chip').forEach(function (o) {{
-          o.setAttribute('aria-pressed', String(o === b));
-        }});
-        apply();
-        // 목록이 화면 밖이면 결과가 바뀐 게 보이도록 목록 첫 줄로 이동
-        var line = document.querySelector('.result-line');
-        if (line && line.getBoundingClientRect().top < 0) {{
-          line.scrollIntoView({{behavior: 'smooth', block: 'start'}});
-        }}
-      }});
-    }});
-  }}
-
-  bind('#catChips', 'cat');
-  bind('#grpChips', 'group');
-  q.addEventListener('input', apply);
-  document.querySelectorAll('[data-jump]').forEach(function (b) {{
-    b.addEventListener('click', function () {{
-      q.value = b.dataset.jump; apply();
-      var line = document.querySelector('.result-line');
-      if (line && line.getBoundingClientRect().top < 0) {{
-        line.scrollIntoView({{behavior: 'smooth', block: 'start'}});
-      }} else {{ q.focus(); }}
-    }});
-  }});
-  apply();
-}})();
-</script>
+{HOME_JS}
 {SALIM_VISIT_JS}
 {CF_ANALYTICS}
 </body>
@@ -530,87 +752,111 @@ def build_recipe(it):
     ld = {"@context": "https://schema.org", "@graph": ld_graph}
 
     fails_html = "\n".join(
-        f'<li><span class="x" aria-hidden="true">✕</span><div><b>{esc(lead)}</b><span>{esc(txt)}</span></div></li>'
+        f'          <li class="fi"><span class="x" aria-hidden="true">✕</span><div><b>{esc(lead)}</b><span>{esc(txt)}</span></div></li>'
         for lead, txt in it["fails"])
-    steps_html = "\n".join(f'<li><div class="txt">{s}</div></li>' for s in it["steps"])
-    warn_html = "\n".join(f"<li>{esc(w)}</li>" for w in it["warn"])
+    steps_html = "\n".join(f'          <li><div class="txt">{s}</div></li>' for s in it["steps"])
+    warn_html = "\n".join(f"            <li>{esc(w)}</li>" for w in it["warn"])
 
-    kit_html = []
+    kit_parts = []
     for name, why in it["items"]:
         # 쿠팡 파트너스 단축 링크가 있는 품목은 그 링크를, 없으면 일반 검색 URL 을 쓴다
         # (href 는 추적용으로도 변형하지 않는다 — data-track-* 속성만 덧붙인다)
         short = COUPANG_LINKS.get(name)
         href = short or ("https://www.coupang.com/np/search?q=" + quote_plus(name))
         kind = "short" if short else "search"
-        kit_html.append(f"""      <div class="kit-item">
-        <div class="ki-body">
-          <div class="ki-name">{esc(name)}</div>
-          <div class="ki-why">{esc(why)}</div>
-        </div>
-        <a class="buy" href="{href}" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="{slug}" data-track-item="{esc(name)}" data-track-kind="{kind}">최저가 보기</a>
-      </div>""")
-    kit_html = "\n".join(kit_html)
+        kit_parts.append(f"""        <div class="kit-item">
+          <div class="ki-body">
+            <div class="ki-name">{esc(name)}</div>
+            <div class="ki-why">{esc(why)}</div>
+          </div>
+          <a class="buy" href="{href}" target="_blank" rel="nofollow sponsored noopener" data-track-recipe="{slug}" data-track-item="{esc(name)}" data-track-kind="{kind}">최저가 보기</a>
+        </div>""")
+    kit_html = "\n".join(kit_parts)
 
-    faq_html = "\n".join(f"""      <details>
-        <summary><span class="q">Q</span><span>{esc(q)}</span><span class="arrow" aria-hidden="true">▾</span></summary>
-        <div class="a"><p>{esc(a)}</p></div>
-      </details>""" for q, a in faq)
+    faq_html = "\n".join(f"""          <details>
+            <summary><span class="q">Q</span><span>{esc(q)}</span><span class="arrow" aria-hidden="true">▾</span></summary>
+            <div class="a"><p>{esc(a)}</p></div>
+          </details>""" for q, a in faq)
 
     rel_html = "\n".join(
-        f'<a href="{r["slug"]}.html"><span>{esc(r["title"])}</span><span class="r-go">보기 →</span></a>'
+        f'          <a href="{r["slug"]}.html"><span>{esc(r["title"])}</span><span class="r-go">보기 →</span></a>'
         for r in rel)
+
+    # ── 하단 고정 구매 바 ──
+    # 단축 링크가 매핑된 대표 준비물이 있으면 그 상품 링크로 바로 연결하고(클릭 추적 훅은
+    # 기존 a[data-track-item] 규칙 그대로 적용), 없으면 준비물 섹션(#kit)으로 부드럽게 스크롤한다.
+    kit_n = len(it["items"])
+    mapped = [(name, COUPANG_LINKS[name]) for name, _ in it["items"] if name in COUPANG_LINKS]
+    if mapped:
+        rep_name, rep_href = mapped[0]
+        cta_html = (f'<a class="cta" href="{rep_href}" target="_blank" rel="nofollow sponsored noopener" '
+                    f'data-track-recipe="{slug}" data-track-item="{esc(rep_name)}" data-track-kind="short">'
+                    f'<span class="em" aria-hidden="true">🛒</span>최저가 한 번에 보기<span class="ar" aria-hidden="true">↗</span></a>')
+    else:
+        rep_name = it["items"][0][0]
+        cta_html = ('<a class="cta" href="#kit">'
+                    '<span class="em" aria-hidden="true">🛒</span>최저가 한 번에 보기<span class="ar" aria-hidden="true">↗</span></a>')
+
+    buybar_html = f"""<div class="buybar" id="buyBar" role="region" aria-label="준비물 쿠팡 최저가">
+  <div class="buybar-in">
+    <div class="bb-note">
+      <span class="ad">AD</span>
+      <span class="txt">{esc(rep_name)} 등 <b>준비물 {kit_n}종</b></span>
+      <span class="pr">쿠팡 최저가</span>
+    </div>
+    {cta_html}
+  </div>
+</div>"""
 
     doc = head(it["seo_title"], it["seo_desc"], url(slug),
                f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n',
                base="../").replace("@@SLUG@@", slug)
 
-    body = f"""<body>
-{topbar(base="../")}
+    body = f"""<body class="detail has-buybar">
+{detail_bar(slug)}
 <main id="main">
-  <div class="wrap">
-    <nav class="crumbs" aria-label="위치">
-      <a href="../index.html">처방 목록</a><span class="sep">›</span><span>{esc(it['cat'])}</span><span class="sep">›</span><span>{esc(it['title'])}</span>
-    </nav>
-
+  <div class="wrap d">
     <article class="recipe">
-      <header class="recipe-head">
-        <div class="badges">
-          <span class="badge">{esc(it['cat'])}</span>
-          <span class="badge">⏱ {esc(it['time'])}</span>
-        </div>
+      <header class="rhead">
         <h1>{esc(it['title'])}</h1>
-        <p class="hook">{esc(it['hook'])}</p>
+        <p class="hook"><span class="x" aria-hidden="true">✕</span>{esc(it['hook'])}</p>
+        <div class="tags">
+          <span class="tag">{esc(it['cat'])}</span>
+          <span class="tag brand">⏱ {esc(it['time'])}</span>
+          <span class="tag"><span class="k">준비물</span> {kit_n}종</span>
+        </div>
       </header>
 
-      <figure class="hero-img">
-        <img src="../assets/img/{slug}.jpg" alt="{esc(it['title'])} 전후 비교" width="720" height="1280" fetchpriority="high">
-        <figcaption>{CHANNEL} · 2D 생활툰 장면</figcaption>
+      <figure class="dhero hero-img">
+        <img src="../assets/img/{slug}.jpg" alt="{esc(it['title'])} 전후 비교" width="720" height="1280" fetchpriority="high" class="crop{crop_cls(it)}">
+        <div class="fade" aria-hidden="true"></div>
+        <span class="cap">{CHANNEL} · 2D 생활툰</span>
       </figure>
 
       <section class="section">
-        <h2><span class="no">1</span>1초 핵심 요약</h2>
-        <div class="tldr">
+        <h2 class="sec"><span class="n one">1초</span> 핵심 요약</h2>
+        <div class="sum tldr">
           <p>{it['summary']}</p>
           <div class="ratio"><span class="k">핵심 비율</span><span class="v">{esc(it['ratio'])}</span></div>
         </div>
       </section>
 
       <section class="section">
-        <h2><span class="no">2</span>다른 곳에선 왜 실패할까? <span class="sub">먼저 확인하세요</span></h2>
+        <h2 class="sec"><span class="n">2</span> 다른 곳에선 왜 실패할까?<span class="sub">먼저 확인</span></h2>
         <ul class="fails">
 {fails_html}
         </ul>
       </section>
 
       <section class="section">
-        <h2><span class="no">3</span>정확한 순서 <span class="sub">{esc(it['ratio'])}</span></h2>
+        <h2 class="sec"><span class="n">3</span> 정확한 순서<span class="sub">{esc(it['ratio'])}</span></h2>
         <ol class="steps">
 {steps_html}
         </ol>
       </section>
 
       <section class="section">
-        <h2><span class="no">4</span>절대 하면 안 되는 것</h2>
+        <h2 class="sec"><span class="n">4</span> 절대 하면 안 되는 것</h2>
         <div class="warnbox">
           <h3>🚫 소재별 주의사항</h3>
           <ul>
@@ -619,8 +865,8 @@ def build_recipe(it):
         </div>
       </section>
 
-      <section class="section">
-        <h2><span class="no">5</span>필요한 준비물</h2>
+      <section class="section" id="kit">
+        <h2 class="sec"><span class="n">5</span> 필요한 준비물</h2>
         <div class="kit">
 {kit_html}
         </div>
@@ -632,14 +878,14 @@ def build_recipe(it):
       </section>
 
       <section class="section">
-        <h2><span class="no">6</span>자주 묻는 질문</h2>
+        <h2 class="sec"><span class="n">6</span> 자주 묻는 질문</h2>
         <div class="faq">
 {faq_html}
         </div>
       </section>
 
       <section class="section">
-        <h2><span class="no">7</span>함께 보면 좋은 처방</h2>
+        <h2 class="sec"><span class="n">7</span> 함께 보면 좋은 처방</h2>
         <div class="related">
 {rel_html}
         </div>
@@ -650,8 +896,10 @@ def build_recipe(it):
   </div>
 </main>
 {footer(base="../")}
+{buybar_html}
 {SALIM_VISIT_JS}
 {SALIM_TRACK_JS}
+{DETAIL_UI_JS}
 {CF_ANALYTICS}
 </body>
 </html>

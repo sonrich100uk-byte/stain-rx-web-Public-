@@ -51,8 +51,8 @@ def skeleton(src):
 def cards():
     s = open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8").read()
     out = []
-    for m in re.finditer(r'<a class="card" href="recipes/([^"]+)\.html" data-cat="([^"]+)" '
-                         r'data-group="([^"]+)" data-key="([^"]+)">', s):
+    for m in re.finditer(r'<a class="row card" href="recipes/([^"]+)\.html" data-cat="([^"]+)" '
+                         r'data-group="([^"]+)" data-key="([^"]+)"', s):
         out.append({"slug": m.group(1), "cat": m.group(2), "group": m.group(3),
                     "key": m.group(4).replace("&amp;", "&").replace("&quot;", '"').replace("&#x27;", "'")})
     return out
@@ -186,7 +186,7 @@ def main():
 
     # ── CSS 클래스 ──
     css = open(os.path.join(SITE_DIR, "assets", "style.css"), encoding="utf-8").read()
-    for cls in ["tldr", "ratio", "fails", "steps", "warnbox", "kit-item", "faq", "related", "hero-img"]:
+    for cls in ["sum", "ratio", "fails", "steps", "warnbox", "kit-item", "faq", "related", "dhero", "buybar"]:
         if "." + cls not in css:
             bad(f"CSS에 .{cls} 없음")
 
