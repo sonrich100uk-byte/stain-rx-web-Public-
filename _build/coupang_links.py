@@ -76,5 +76,47 @@ LINKS = {
     "마른 칫솔": "https://link.coupang.com/a/jtAEggrgbs",
     # CLEVENA 지퍼 윤활제 그리스 (9827990010) — 무색 양초 대용 윤활제
     "무색 양초": "https://link.coupang.com/a/jtAGI5Y9YW",
+    # ── 18종 단축 링크 (2026-12-17 추가, 사용자 발급 순서 1~18) ──
+    # 1. 욕실용 스퀴지 (047·017) — 017화는 "욕실 스퀴지" 키명
+    "욕실용 스퀴지": "https://link.coupang.com/a/jxLfrGhS9I",
+    "욕실 스퀴지": "https://link.coupang.com/a/jxLfrGhS9I",
+    # 2. 클렌징 오일 (048·028) — 028화는 "대용량 클렌징 오일" 키명
+    "클렌징 오일": "https://link.coupang.com/a/jxLino91Eq",
+    "대용량 클렌징 오일": "https://link.coupang.com/a/jxLino91Eq",
+    # 3. 미니 지퍼백 (048·010) — 010화는 "지퍼백" 키명
+    "미니 지퍼백": "https://link.coupang.com/a/jxLkGev2w8",
+    "지퍼백": "https://link.coupang.com/a/jxLkGev2w8",
+    # 4. 리필용 쿠션 퍼프 (048)
+    "리필용 쿠션 퍼프": "https://link.coupang.com/a/jxLo9KlznU",
+    # 5. 규조토 티코스터 (049)
+    "규조토 티코스터": "https://link.coupang.com/a/jxLtxmLslw",
+    # 6. 우드 케어 오일 (049)
+    "우드 케어 오일": "https://link.coupang.com/a/jxLvDv2izs",
+    # 7. 초극세사 클리닝 천 (050)
+    "초극세사 클리닝 천": "https://link.coupang.com/a/jxLD7m49BI",
+    # 8. 무알코올 모니터 클리너 (050)
+    "무알코올 모니터 클리너": "https://link.coupang.com/a/jxLHQ5fzc4",
+    # 9. 스테인리스 비누 (045)
+    "스테인리스 비누": "https://link.coupang.com/a/jxLKhtwUYn",
+    # 10. 실리콘 변기솔 (021)
+    "실리콘 변기솔": "https://link.coupang.com/a/jxLOwOXZZI",
+    # 11. 플라스틱 스크래퍼 (016·024)
+    "플라스틱 스크래퍼": "https://link.coupang.com/a/jxLRN7M9Ui",
+    # 12. 스웨이드 브러시 (029)
+    "스웨이드 브러시": "https://link.coupang.com/a/jxL9AqD6VE",
+    # 13. 발수 스프레이 (029)
+    "발수 스프레이": "https://link.coupang.com/a/jxMbyaXdjo",
+    # 14. 김치통 세척 브러시 (026)
+    "김치통 세척 브러시": "https://link.coupang.com/a/jxMenVIFMq",
+    # 15. 초극세사 면봉 (030)
+    "초극세사 면봉": "https://link.coupang.com/a/jxMgDzopGe",
+    # 16. 가습기 전용 세정제 (030)
+    "가습기 전용 세정제": "https://link.coupang.com/a/jxMiQJewKG",
+    # 17. 창문 단열 에어캡 (034) — 기존 "결로 방지 흡수 테이프"(joksqrFyLs)와는 다른 품목
+    "창문 단열 에어캡": "https://link.coupang.com/a/jxMlbNMt9o",
+    "결로 방지 에어캡": "https://link.coupang.com/a/jxMlbNMt9o",
+    # 18. 정전기 방지 스프레이 (033) — 033화 준비물 키명은 "휴대용 미스트"
+    "휴대용 미스트": "https://link.coupang.com/a/jxMnLKsGnk",
+    "정전기 방지 스프레이": "https://link.coupang.com/a/jxMnLKsGnk",
 }
 
