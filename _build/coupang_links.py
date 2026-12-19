@@ -118,5 +118,11 @@ LINKS = {
     # 18. 정전기 방지 스프레이 (033) — 033화 준비물 키명은 "휴대용 미스트"
     "휴대용 미스트": "https://link.coupang.com/a/jxMnLKsGnk",
     "정전기 방지 스프레이": "https://link.coupang.com/a/jxMnLKsGnk",
+    # ── 055·056화 변형 키명 (2026-12-19 추가) ──
+    # 055화 5번째 준비물 "마른 키친타월·수건" → 키친타월 단축 링크
+    "마른 키친타월·수건": "https://link.coupang.com/a/jojSfX2RLE",
+    # 056화 "소독용 에탄올(70%)" → 소독용 에탄올 단축 링크(jtAtuhrmSa)
+    "소독용 에탄올(70%)": "https://link.coupang.com/a/jtAtuhrmSa",
+    "소독용 에탄올": "https://link.coupang.com/a/jtAtuhrmSa",
 }
 
