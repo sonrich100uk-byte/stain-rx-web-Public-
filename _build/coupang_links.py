@@ -124,5 +124,49 @@ LINKS = {
     # 056화 "소독용 에탄올(70%)" → 소독용 에탄올 단축 링크(jtAtuhrmSa)
     "소독용 에탄올(70%)": "https://link.coupang.com/a/jtAtuhrmSa",
     "소독용 에탄올": "https://link.coupang.com/a/jtAtuhrmSa",
+    # ── 8종 단축 링크 (2026-12-20 추가, 사용자 발급 순서 1~8) ──
+    # 1. 패브릭 소파 클리너 (055화) — 버블싹 패브릭소파 클리너 500ml (상품 4791947716)
+    "패브릭 소파 클리너": "https://link.coupang.com/a/jDxhV9kG8y",
+    # 2. 방수 매트리스 커버 (055화) — 국내생산 방수매트리스커버 지퍼형 6면 (상품 8507522185)
+    "방수 매트리스 커버": "https://link.coupang.com/a/jDxl9TLpE4",
+    # 3. 밀폐 양념통 (053화) — 위티미티 원터치 실리콘 밀폐 양념통 세트 (상품 9312331251)
+    "밀폐 양념통": "https://link.coupang.com/a/jDxsXHWfRs",
+    # 4. jDxvx5LloO (상품 44612404 · itemId 160028214)는 봇 차단으로 상품명 미확인 — 매핑 보류
+    # 5. 은 세척 천 (052화) — 솔앤솔 올인원 금·은 퍼펙트 클리너 + 핀셋 + 폴리싱천 세트 (상품 8178947496)
+    "은 세척 천": "https://link.coupang.com/a/jDxBhc0iXI",
+    # 6. 스테인리스 수저 세트 — 윌리브 국산 304스텐 수저세트 (상품 7143428240).
+    #    054화 키가 "스테인리스 냄비·수저 세트"로 묶여 있어, 수저 링크는 045화 "스테인리스 숟가락"과 수저 변형 키에 연결
+    "스테인리스 숟가락": "https://link.coupang.com/a/jDxIVLW9vg",
+    "스테인리스 수저 세트": "https://link.coupang.com/a/jDxIVLW9vg",
+    "스테인리스 수저": "https://link.coupang.com/a/jDxIVLW9vg",
+    # 7. 화이트보드 마카 (051화) — 모나미 보드마카 흑·청·적 4p+2p+2p 세트 (상품 9673102145)
+    "화이트보드 마카": "https://link.coupang.com/a/jDxRruHKq4",
+    # 8. 스테인리스 냄비 (054화) — 키친아트 인덕션 올가 스텐냄비 3종세트 (상품 214022280).
+    #    054화 처방의 주 대상이 냄비라 "스테인리스 냄비·수저 세트" 버튼에 연결
+    "스테인리스 냄비·수저 세트": "https://link.coupang.com/a/jDxNMW1cvk",
+    "스테인리스 냄비": "https://link.coupang.com/a/jDxNMW1cvk",
+    # ── 추가 6종 단축 링크 (2026-12-20 추가, 사용자 발급 순서 9~14) ──
+    # 9. 청소용 블루택 (056화) + 블루택(점착 클레이) (036화) — 보스틱 블루택 점토점착제 90G 블루 (상품 7000787435)
+    "청소용 블루택": "https://link.coupang.com/a/jDxVzRe2km",
+    "블루택(점착 클레이)": "https://link.coupang.com/a/jDxVzRe2km",
+    # 10. 섬유유연제 (040화) + 섬유유연제(린스) (022화) + 섬유유연제·린스 (033화)
+    #     — 피지 모락셀라 실내건조 섬유유연제 뽀송한 코튼향 2L (상품 9531514933)
+    "섬유유연제": "https://link.coupang.com/a/jDxX5RqLgO",
+    "섬유유연제(린스)": "https://link.coupang.com/a/jDxX5RqLgO",
+    "섬유유연제·린스": "https://link.coupang.com/a/jDxX5RqLgO",
+    # 11. 주방 고무장갑 (040·058화) + 고무장갑 (041화) — 리스코 튼튼탄탄 니트릴 고무장갑 질긴 고리형 (상품 9794561894)
+    "주방 고무장갑": "https://link.coupang.com/a/jDx0IxQ5hk",
+    "고무장갑": "https://link.coupang.com/a/jDx0IxQ5hk",
+    # 12. 순면 화장솜 (028화) + 화장솜 (027화) — 코리아나 앰플엔 3겹 순면 100% 화장솜 80매 (상품 7658434825)
+    "순면 화장솜": "https://link.coupang.com/a/jDx2MmUZJQ",
+    "화장솜": "https://link.coupang.com/a/jDx2MmUZJQ",
+    # 13. 식용유 (054화) + 식용유·글리세린 (032화) — 해표 콩기름 식용유 1.8L 2개 (상품 487322)
+    "식용유": "https://link.coupang.com/a/jDx4HeI9Nl",
+    "식용유·글리세린": "https://link.coupang.com/a/jDx4HeI9Nl",
+    # 14. 마른 목욕 수건 (031·039화) + 흰 수건 (042화) + 마른 수건 (057화)
+    #     — 천마물산 국산 업소용수건 미용실수건 엠보수건 95g 34*77cm 10장 (상품 7430829269, 카키 10개 옵션)
+    "마른 목욕 수건": "https://link.coupang.com/a/jDx74Qkg7o",
+    "흰 수건": "https://link.coupang.com/a/jDx74Qkg7o",
+    "마른 수건": "https://link.coupang.com/a/jDx74Qkg7o",
 }
 
