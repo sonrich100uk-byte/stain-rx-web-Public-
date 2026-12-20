@@ -168,5 +168,30 @@ LINKS = {
     "마른 목욕 수건": "https://link.coupang.com/a/jDx74Qkg7o",
     "흰 수건": "https://link.coupang.com/a/jDx74Qkg7o",
     "마른 수건": "https://link.coupang.com/a/jDx74Qkg7o",
+    # ── 추가 10종 단축 링크 (2026-12-20 저녁 추가, 사용자 발급 순서 1~10) ──
+    # 1. 울 전용 중성세제 (031화) — 테크 울드라이 오리지널 중성세제 리필 1.3L (상품 2962137 · item 3613382)
+    "울 전용 중성세제": "https://link.coupang.com/a/jDyb38e9Ho",
+    # 2. 헤어 컨디셔너(대용량) (031화) — 팬틴 극손상케어 컨디셔너 1.8L (상품 8085379688 · item 22815250540)
+    "헤어 컨디셔너(대용량)": "https://link.coupang.com/a/jDyiOHCGAe",
+    # 3. 옷솔 (040화) — 풀라스 강력 니트 세탁소 충전식 업소용 옷 보풀제거기 (상품 7712096941 · item 20675619132).
+    #    후보 목록의 "전동 옷솔/옷솔(040)" 자리라 040화 옷솔 키에 연결한다(22화 "전동 보풀제거기"는 기존 링크 유지)
+    "옷솔": "https://link.coupang.com/a/jDykXPMhYi",
+    "전동 옷솔": "https://link.coupang.com/a/jDykXPMhYi",
+    # 4. 휴대용 얼룩 티슈 (028화) + 휴대용 얼룩 제거 티슈 (057화)
+    #    — 1초클린 이베야 휴대용 얼룩제거 의류 신발 클린징 티슈 20매 (상품 8553258259 · item 29029110232)
+    "휴대용 얼룩 티슈": "https://link.coupang.com/a/jDyo2gUHpQ",
+    "휴대용 얼룩 제거 티슈": "https://link.coupang.com/a/jDyo2gUHpQ",
+    # 5. 세탁 브러시 (009화) — 오엔리빙 운동화솔 신발 세탁솔 화장실 청소솔 브러쉬 2종 세트 (상품 8832173686 · item 25735273526)
+    "세탁 브러시": "https://link.coupang.com/a/jDysaLlxHU",
+    # 6. 넓은 어깨 옷걸이 (035화) — 코멧 와이드 어깨 뿔 방지 자켓용 옷걸이 30개 (상품 9050676618 · item 26563311866)
+    "넓은 어깨 옷걸이": "https://link.coupang.com/a/jDywonEuDk",
+    # 7. 세탁 대야 (025화) — 코멧 홈 접이식 다용도 대야 L 사이즈 (상품 6617512821 · item 15031592587)
+    "세탁 대야": "https://link.coupang.com/a/jDyyo2L1FY",
+    # 8. 다리미판 (046화) — 엠리빙 프리미엄 헤이즐 스탠드 다리미판 (상품 8799507092 · item 25620699845)
+    "다리미판": "https://link.coupang.com/a/jDyAgS2uqa",
+    # 9. 헤어드라이어 (035화) — 유닉스 1700W 접이식 헤어 드라이어 UN-A1690 (상품 237746555 · item 753265132)
+    "헤어드라이어": "https://link.coupang.com/a/jDyJhdSHlI",
+    # 10. 금속 옷핀 (033화) — 빅사이즈 대형 옷핀 특대형 8.5cm 10개 실버 (상품 9785895849 · item 29298878366)
+    "금속 옷핀": "https://link.coupang.com/a/jDziHsB3sG",
 }
 
