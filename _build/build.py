@@ -20,7 +20,7 @@ from data_g import G
 from coupang_links import LINKS as COUPANG_LINKS
 
 ITEMS = A + B + C + D + E + F + G
-assert len(ITEMS) == 63, len(ITEMS)
+assert len(ITEMS) == 65, len(ITEMS)
 N = len(ITEMS)
 
 SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
@@ -46,7 +46,8 @@ ISO = {1: "PT30M", 2: "PT10M", 3: "PT1H", 4: "PT30M", 5: "PT1H", 6: "PT10M", 7: 
        63: "PT10M", 64: "PT5M",
        65: "PT10M", 66: "PT5M",
        67: "PT10M", 68: "PT5M",
-       69: "PT10M", 70: "PT15M"}
+       69: "PT10M", 70: "PT15M",
+       71: "PT15M", 72: "PT15M"}
 
 # ── 쿠팡 파트너스 다이나믹 배너 (id 1065348 / trackingCode AF5977696) ──
 CP_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
@@ -239,6 +240,12 @@ def strip_tags(s):
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+def esc_em(s):
+    """<em>…</em> 강조만 허용하고 나머지는 이스케이프한다(주의 문구용)."""
+    return "".join(t if t in ("<em>", "</em>") else esc(t)
+                   for t in re.split(r"(</?em>)", s))
 
 
 def url(slug=None):
@@ -765,7 +772,7 @@ def build_recipe(it):
         f'          <li class="fi"><span class="x" aria-hidden="true">✕</span><div><b>{esc(lead)}</b><span>{esc(txt)}</span></div></li>'
         for lead, txt in it["fails"])
     steps_html = "\n".join(f'          <li><div class="txt">{s}</div></li>' for s in it["steps"])
-    warn_html = "\n".join(f"            <li>{esc(w)}</li>" for w in it["warn"])
+    warn_html = "\n".join(f"            <li>{esc_em(w)}</li>" for w in it["warn"])
 
     kit_parts = []
     for name, why in it["items"]:
