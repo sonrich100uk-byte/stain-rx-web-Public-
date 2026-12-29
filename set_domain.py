@@ -28,7 +28,8 @@ def main():
         return 1
 
     targets = [os.path.join(SITE_DIR, "index.html"), os.path.join(SITE_DIR, "sitemap.xml"),
-               os.path.join(SITE_DIR, "robots.txt"), os.path.join(SITE_DIR, "README.md"),
+               os.path.join(SITE_DIR, "robots.txt"), os.path.join(SITE_DIR, "llms.txt"),
+               os.path.join(SITE_DIR, "README.md"),
                os.path.join(SITE_DIR, "DEPLOY_GUIDE.md"),
                os.path.join(SITE_DIR, "_build", "build.py"), os.path.join(SITE_DIR, "_build", "audit.py"),
                os.path.join(SITE_DIR, "_build", "verify_static.py")] \

@@ -51,7 +51,7 @@ def skeleton(src):
 def cards():
     s = open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8").read()
     out = []
-    for m in re.finditer(r'<a class="row card" href="recipes/([^"]+)\.html" data-cat="([^"]+)" '
+    for m in re.finditer(r'<a class="row card" href="recipes/([^"]+)" data-cat="([^"]+)" '
                          r'data-group="([^"]+)" data-key="([^"]+)"', s):
         out.append({"slug": m.group(1), "cat": m.group(2), "group": m.group(3),
                     "key": m.group(4).replace("&amp;", "&").replace("&quot;", '"').replace("&#x27;", "'")})
@@ -146,9 +146,9 @@ def main():
         except Exception as e:
             bad(f"{slug}: JSON-LD 파싱 실패 {e}")
 
-        # canonical
+        # canonical (Clean URL — .html 없음)
         canon = re.search(r'<link rel="canonical" href="(.*?)">', src).group(1)
-        if canon != f"{SITE}/recipes/{slug}.html":
+        if canon != f"{SITE}/recipes/{slug}":
             bad(f"{slug}: canonical {canon}")
 
         # 상대경로 리소스

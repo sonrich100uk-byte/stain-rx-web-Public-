@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /_build/
+Disallow: /.git/
 
 # 구글 서치콘솔 · 네이버 서치어드바이저에 아래 주소를 제출하세요
 Sitemap: https://stain-rx-web.1min-salim-kr.workers.dev/sitemap.xml

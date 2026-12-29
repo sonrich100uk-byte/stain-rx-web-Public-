@@ -26,7 +26,14 @@ N = len(ITEMS)
 SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"   # ← 배포 주소가 바뀌면 set_domain.py 로 전체 변경
 BRAND = "1초 얼룩·살림 처방기"
 CHANNEL = "1분 살림치트키"
-TODAY = "2026-12-29"
+YOUTUBE = "https://www.youtube.com/@1min_salim_kr"
+ORG_ID = SITE + "/#organization"
+TODAY = "2026-12-30"
+HOME_PUBLISHED = "2026-12-06"
+
+# 처방별 최초 공개일(datePublished) — git 최초 추가일을 스냅샷으로 기록한 파일
+with open(os.path.join(ROOT, "pub_dates.json"), encoding="utf-8") as _f:
+    PUB_DATES = json.load(_f)
 
 ISO = {1: "PT30M", 2: "PT10M", 3: "PT1H", 4: "PT30M", 5: "PT1H", 6: "PT10M", 7: "PT5M",
        8: "PT10M", 9: "PT10M", 10: "PT5M", 11: "PT5M", 12: "PT5M", 13: "PT1M", 14: "PT5M",
@@ -251,7 +258,9 @@ def esc_em(s):
 
 
 def url(slug=None):
-    return SITE + "/" if slug is None else SITE + "/recipes/" + slug + ".html"
+    # Clean URL: Cloudflare 정적 자산은 /recipes/foo.html 요청을 /recipes/foo 로 307 보낸다.
+    # 실제 200 으로 서빙되는 확장자 없는 주소를 canonical·사이트맵·내부링크의 유일한 형식으로 쓴다.
+    return SITE + "/" if slug is None else SITE + "/recipes/" + slug
 
 
 # ── 2안(2026-12-16) 표시용 도우미 ──────────────────────────────
@@ -267,10 +276,22 @@ TOP3 = [
 ING_CHIPS = ["베이킹소다", "구연산", "과탄산소다", "락스", "식초", "알코올"]
 
 
-def short_time(t):
-    """'5분 끓이기' → '5분' · '찬물에 30초 문지르기' → '30초' (목록·카드용 짧은 시간)."""
-    m = re.search(r"\d+\s*(?:시간|분|초)", t or "")
-    return m.group(0).replace(" ", "") if m else (t or "").split("+")[0].strip()
+def short_time(t, max_len=14):
+    """'5분 끓이기' → '5분' · '찬물에 30초 문지르기' → '30초' · '10~15분 불리기' → '10~15분'.
+
+    안전 가드: 숫자+단위가 없는 공정 문장(예: 'A → B → C')은 첫 단계만 쓰고,
+    그래도 길면 max_len 글자에서 단어 경계로 줄여 카드·칩에서 두 줄 넘침을 막는다.
+    """
+    t = (t or "").strip()
+    m = re.search(r"\d+(?:\s*[~\-–]\s*\d+)?\s*(?:시간|분|초)", t)
+    out = m.group(0).replace(" ", "") if m else t.split("+")[0].split("→")[0].strip()
+    out = out.strip(" ·,")
+    if len(out) > max_len:
+        cut = out[: max_len - 1]
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        out = cut.rstrip(" ·,") + "…"
+    return out
 
 
 def time_seconds(t):
@@ -311,7 +332,7 @@ def ing_count(word):
     return sum(1 for it in ITEMS if w in BLOBS[it["slug"]].lower())
 
 
-def head(title, desc, canonical, extra="", base=""):
+def head(title, desc, canonical, extra="", base="", og_type="article"):
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -324,19 +345,21 @@ def head(title, desc, canonical, extra="", base=""):
 <meta name="theme-color" content="#0e8f66">
 <meta name="google-site-verification" content="gAOPUnnAc0hjeG6ik0LVDEFGm4hZUuUD7Xk73wlEg5Y" />
 <meta name="naver-site-verification" content="868d71339ecf5987ec14341d3e87dfa97185c466" />
-<meta property="og:type" content="article">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/assets/og/@@SLUG@@.jpg">
+<meta property="og:image:alt" content="{esc(title)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{SITE}/assets/og/@@SLUG@@.jpg">
+<meta name="twitter:image:alt" content="{esc(title)}">
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{base}assets/style.css">
 {extra}</head>"""
@@ -347,8 +370,8 @@ def home_bar():
     return f"""<a class="skip" href="#main">본문 바로가기</a>
 <header class="bar">
   <div class="bar-in">
-    <a class="logo" href="index.html" aria-label="{esc(BRAND)} 홈">1</a>
-    <a class="tname" href="index.html">{esc(BRAND)}</a>
+    <a class="logo" href="./" aria-label="{esc(BRAND)} 홈">1</a>
+    <a class="tname" href="./">{esc(BRAND)}</a>
     <span class="grow"></span>
     <span class="cnt" title="등록된 처방">{N}편</span>
     <details class="menu">
@@ -368,7 +391,7 @@ def detail_bar(slug):
     return f"""<a class="skip" href="#main">본문 바로가기</a>
 <header class="dbar">
   <div class="dbar-in">
-    <a class="back" href="../index.html" aria-label="처방 목록으로 돌아가기"><span aria-hidden="true">‹</span></a>
+    <a class="back" href="../" aria-label="처방 목록으로 돌아가기"><span aria-hidden="true">‹</span></a>
     <span class="grow"></span>
     <button type="button" class="ibtn fav" id="favBtn" data-slug="{slug}" aria-pressed="false" aria-label="찜하기" title="찜하기">♡</button>
     <button type="button" class="ibtn share" id="shareBtn" aria-label="공유하기" title="공유하기">↗</button>
@@ -556,10 +579,11 @@ DETAIL_UI_JS = """<script>
 
 
 def footer(base=""):
+    home_href = base or "./"
     return f"""<footer class="site">
   <div class="f-in">
     <p class="f-brand">{BRAND}</p>
-    <div class="f-links"><a href="{base}index.html">전체 처방</a><a href="{base}index.html#notice">이용 안내</a></div>
+    <div class="f-links"><a href="{home_href}">전체 처방</a><a href="{home_href}#notice">이용 안내</a></div>
     <p>유튜브 채널 ‘{CHANNEL}’에서 실제로 제작·검수한 레시피를 검색용으로 다시 정리한 페이지입니다. 세제·산·염소계 제품은 반드시 라벨의 주의사항을 따르고, 처음 쓰는 소재는 눈에 안 보이는 곳에 먼저 테스트하세요.</p>
     <p style="margin-top:6px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
@@ -573,8 +597,8 @@ def build_index():
     rows = []
     for idx, it in enumerate(ITEMS, 1):
         kit_txt = " · ".join(n for n, _ in it["items"][:2])
-        rows.append(f"""    <a class="row card" href="recipes/{it['slug']}.html" data-cat="{esc(it['cat'])}" data-group="{esc(it['group'])}" data-key="{esc(BLOBS[it['slug']])}" data-title="{esc(it['title'])}" data-pop="{idx}" data-secs="{time_seconds(it['time'])}">
-      <div class="th"><img src="assets/img/{it['slug']}.jpg" alt="" width="144" height="144" loading="lazy" class="crop{crop_cls(it)}"></div>
+        rows.append(f"""    <a class="row card" href="recipes/{it['slug']}" data-cat="{esc(it['cat'])}" data-group="{esc(it['group'])}" data-key="{esc(BLOBS[it['slug']])}" data-title="{esc(it['title'])}" data-pop="{idx}" data-secs="{time_seconds(it['time'])}">
+      <div class="th"><img src="assets/img/{it['slug']}.jpg" alt="{esc(it['title'])} 전후 비교" width="144" height="144" loading="lazy" class="crop{crop_cls(it)}"></div>
       <div class="rc">
         <h3>{esc(it['title'])}</h3>
         <div class="hk"><span class="x" aria-hidden="true">✕</span>{esc(it['hook'])}</div>
@@ -587,8 +611,8 @@ def build_index():
     pops = []
     for i, (slug, short_title) in enumerate(TOP3, 1):
         it = by_slug[slug]
-        pops.append(f"""        <a class="pc" href="recipes/{slug}.html" aria-label="TOP {i} {esc(it['title'])}">
-          <div class="pimg"><img src="assets/img/{slug}.jpg" alt="" width="290" height="132" loading="lazy" class="crop{crop_cls(it)}"><span class="rank">TOP {i}</span></div>
+        pops.append(f"""        <a class="pc" href="recipes/{slug}" aria-label="TOP {i} {esc(it['title'])}">
+          <div class="pimg"><img src="assets/img/{slug}.jpg" alt="{esc(it['title'])} 전후 비교" width="290" height="132" loading="lazy" class="crop{crop_cls(it)}"><span class="rank">TOP {i}</span></div>
           <div class="pbody">
             <h3>{esc(short_title)}</h3>
             <div class="pmeta"><span class="ptime">⏱ {esc(short_time(it['time']))}</span><span class="pdot">·</span><span>준비물 {len(it['items'])}종</span></div>
@@ -607,6 +631,20 @@ def build_index():
         "@context": "https://schema.org",
         "@graph": [
             {
+                "@type": "Organization",
+                "@id": ORG_ID,
+                "name": CHANNEL,
+                "url": SITE + "/",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": SITE + "/assets/logo.png",
+                    "width": 512,
+                    "height": 512,
+                },
+                "sameAs": [YOUTUBE],
+                "description": f"유튜브 채널 ‘{CHANNEL}’의 살림 처방 영상을 검색용으로 정리한 {BRAND} 운영 주체입니다.",
+            },
+            {
                 "@type": "WebSite",
                 "@id": SITE + "/#website",
                 "url": SITE + "/",
@@ -614,16 +652,23 @@ def build_index():
                 "alternateName": CHANNEL + " 처방기",
                 "inLanguage": "ko-KR",
                 "description": f"얼룩·때·냄새를 1분 안에 끝내는 살림 처방 {N}가지. 실패한 방법과 정확한 비율, 소재별 주의사항까지.",
+                "publisher": {"@id": ORG_ID},
             },
             {
                 "@type": "CollectionPage",
                 "@id": SITE + "/#collection",
                 "url": SITE + "/",
                 "name": BRAND + f" 전체 처방 {N}",
+                "description": f"얼룩·때·냄새 1분 살림 처방 {N}편을 주제별로 모은 목록입니다.",
                 "isPartOf": {"@id": SITE + "/#website"},
                 "inLanguage": "ko-KR",
+                "datePublished": HOME_PUBLISHED,
+                "dateModified": TODAY,
+                "author": {"@id": ORG_ID},
+                "publisher": {"@id": ORG_ID},
                 "mainEntity": {
                     "@type": "ItemList",
+                    "@id": SITE + "/#itemlist",
                     "numberOfItems": len(ITEMS),
                     "itemListElement": [
                         {"@type": "ListItem", "position": i + 1, "url": url(it["slug"]), "name": it["title"]}
@@ -639,6 +684,7 @@ def build_index():
         f"김치통 빨간 물, 흰 셔츠 목때, 탄 냄비, 욕실 곰팡이, 어그부츠 물얼룩까지. 실패한 방법과 정확한 비율, 소재별 주의사항을 담은 살림 처방 {N}가지. 검색해서 바로 쓰세요.",
         SITE + "/",
         f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n',
+        og_type="website",
     ).replace("@@SLUG@@", "kimchi-container-stain")
 
     body = f"""<body class="home">
@@ -666,7 +712,7 @@ def build_index():
     </section>
 
     <div class="lh" id="listTop">
-      <span class="l"><span id="titleText">전체 처방</span> <b id="count">{N}</b></span>
+      <h1 class="l"><span id="titleText">전체 처방</span> <b id="count">{N}</b><span class="sr-only"> — 얼룩·때·냄새 1분 살림 처방</span></h1>
       <span class="grow"></span>
       <div class="vt" id="viewToggle" role="group" aria-label="보기 방식">
         <button type="button" class="v on" data-view="list" aria-pressed="true" aria-label="리스트 보기">☰</button>
@@ -734,26 +780,53 @@ def build_recipe(it):
     steps_plain = [strip_tags(s) for s in it["steps"]]
     faq = it.get("faq", [])
     rel = related_for(it)
+    canon = url(slug)
+    page_id = canon + "#webpage"
+    pub_date = PUB_DATES.get(slug, TODAY)
+    og_image = SITE + "/assets/og/" + slug + ".jpg"
 
+    main_entities = [{"@id": canon + "#howto"}] + ([{"@id": canon + "#faq"}] if faq else [])
     ld_graph = [
         {
+            "@type": "WebPage",
+            "@id": page_id,
+            "url": canon,
+            "name": it["seo_title"],
+            "description": it["seo_desc"],
+            "inLanguage": "ko-KR",
+            "isPartOf": {"@id": SITE + "/#website"},
+            "mainEntity": main_entities,
+            "breadcrumb": {"@id": canon + "#breadcrumb"},
+            "primaryImageOfPage": {"@type": "ImageObject", "url": og_image},
+            "datePublished": pub_date,
+            "dateModified": TODAY,
+            "author": {"@id": ORG_ID},
+            "publisher": {"@id": ORG_ID},
+        },
+        {
             "@type": "HowTo",
-            "@id": url(slug) + "#howto",
+            "@id": canon + "#howto",
             "name": it["title"] + " — " + CHANNEL + " 처방",
             "description": it["seo_desc"],
-            "image": SITE + "/assets/og/" + slug + ".jpg",
+            "image": og_image,
             "inLanguage": "ko-KR",
             "totalTime": ISO[it["no"]],
+            "datePublished": pub_date,
+            "dateModified": TODAY,
+            "publisher": {"@id": ORG_ID},
+            "mainEntityOfPage": {"@id": page_id},
             "supply": [{"@type": "HowToSupply", "name": name} for name, _ in it["items"]],
             "step": [
                 {"@type": "HowToStep", "position": i + 1, "text": t} for i, t in enumerate(steps_plain)
             ],
-        }
+        },
     ]
     if faq:
         ld_graph.append({
             "@type": "FAQPage",
-            "@id": url(slug) + "#faq",
+            "@id": canon + "#faq",
+            "inLanguage": "ko-KR",
+            "dateModified": TODAY,
             "mainEntity": [
                 {"@type": "Question", "name": q,
                  "acceptedAnswer": {"@type": "Answer", "text": a}}
@@ -762,10 +835,10 @@ def build_recipe(it):
         })
     ld_graph.append({
         "@type": "BreadcrumbList",
-        "@id": url(slug) + "#breadcrumb",
+        "@id": canon + "#breadcrumb",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": BRAND, "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": it["title"], "item": url(slug)},
+            {"@type": "ListItem", "position": 2, "name": it["title"], "item": canon},
         ],
     })
     ld = {"@context": "https://schema.org", "@graph": ld_graph}
@@ -798,7 +871,7 @@ def build_recipe(it):
           </details>""" for q, a in faq)
 
     rel_html = "\n".join(
-        f'          <a href="{r["slug"]}.html"><span>{esc(r["title"])}</span><span class="r-go">보기 →</span></a>'
+        f'          <a href="{r["slug"]}"><span>{esc(r["title"])}</span><span class="r-go">보기 →</span></a>'
         for r in rel)
 
     # ── 하단 고정 구매 바 ──
@@ -827,7 +900,7 @@ def build_recipe(it):
   </div>
 </div>"""
 
-    doc = head(it["seo_title"], it["seo_desc"], url(slug),
+    doc = head(it["seo_title"], it["seo_desc"], canon,
                f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n',
                base="../").replace("@@SLUG@@", slug)
 
@@ -910,7 +983,7 @@ def build_recipe(it):
         </div>
       </section>
 
-      <a class="backhome" href="../index.html">전체 처방 {N}가지 보기</a>
+      <a class="backhome" href="../">전체 처방 {N}가지 보기</a>
     </article>
   </div>
 </main>
@@ -946,12 +1019,90 @@ def build_sitemap():
 
     robots = f"""User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /_build/
+Disallow: /.git/
 
 # 구글 서치콘솔 · 네이버 서치어드바이저에 아래 주소를 제출하세요
 Sitemap: {SITE}/sitemap.xml
 """
     with open(os.path.join(SITE_DIR, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(robots)
+
+
+def _one_line(text, limit=110):
+    """평문 한 줄 요약 — 문장 경계에서 맞추고 단어 중간은 자르지 않는다."""
+    plain = re.sub(r"\s+", " ", strip_tags(text)).strip()
+    if len(plain) <= limit:
+        return plain
+    out = ""
+    for sent in re.split(r"(?<=[.!?])\s+", plain):
+        nxt = (out + " " + sent).strip()
+        if len(nxt) <= limit:
+            out = nxt
+        else:
+            break
+    if not out:
+        cut = plain[: limit - 1]
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        out = cut.rstrip(" ·,") + "…"
+    elif out.endswith("."):
+        out = out.rstrip(".") + "…"
+    return out
+
+
+def build_llms_txt():
+    """`/llms.txt` — AI 검색이 사이트 구조와 처방 목록을 한 번에 읽도록 정리한 안내 파일."""
+    by_cat = {}
+    for it in ITEMS:
+        by_cat.setdefault(it["cat"], []).append(it)
+    cat_order = [c for c in CATS if c != "전체"]
+
+    lines = [
+        f"# {BRAND}",
+        "",
+        f"> 얼룩·때·냄새를 1분 안에 끝내는 살림 처방 {N}편. 유튜브 채널 ‘{CHANNEL}’에서 실제로 제작·검수한 영상을 검색용으로 다시 정리한 정적 웹사이트입니다. "
+        "처방마다 1초 핵심 요약, 다른 방법이 실패하는 이유, 정확한 순서와 비율, 소재별 주의사항, 자주 묻는 질문을 담았습니다.",
+        "",
+        f"- 정식 주소: {SITE}/",
+        f"- 운영 주체: {CHANNEL} ({YOUTUBE})",
+        f"- 최종 업데이트: {TODAY}",
+        f"- 인용 표기: 「{BRAND}」({CHANNEL} 처방)",
+        "",
+        "## 카테고리",
+        "",
+    ]
+    for cat in cat_order:
+        items = by_cat.get(cat, [])
+        examples = ", ".join(f"[{it['title']}]({url(it['slug'])})" for it in items[:3])
+        lines.append(f"- {cat} ({len(items)}편): {examples}")
+    lines += ["", "## 전체 처방 목록", ""]
+    for it in ITEMS:
+        timed = re.search(r"\d+(?:~\d+)?(?:시간|분|초)", it["time"] or "")
+        prefix = f"소요 {short_time(it['time'])} · " if timed else ""
+        lines.append(
+            f"- [{it['title']}]({url(it['slug'])}) — {prefix}{_one_line(it['summary'])}")
+    lines += [
+        "",
+        "## 안전·면책",
+        "",
+        "- 락스(염소계)와 식초·구연산(산성)은 절대 섞지 마세요. 섞으면 눈과 기도를 아프게 하는 가스가 생깁니다.",
+        "- 대리석·천연석, 무광 코팅, 스웨이드·가죽, 울·실크는 산·알칼리·오일에 약합니다. 처음 쓰는 소재는 눈에 안 보이는 곳에 먼저 테스트하세요.",
+        "- 세제·산·염소계 제품은 반드시 제품 라벨의 주의사항을 따르고, 처방마다 적힌 소재별 주의사항을 함께 확인하세요.",
+        "- 이 사이트의 내용은 유튜브 ‘" + CHANNEL + "’ 영상에서 다룬 방법을 정리한 참고 정보입니다. 소재와 상태에 따라 결과가 다를 수 있습니다.",
+        "- 이 사이트의 구매 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+        "",
+        "## 출처 및 운영",
+        "",
+        f"- 원본 영상 채널: 유튜브 ‘{CHANNEL}’ — {YOUTUBE}",
+        f"- 운영: {BRAND} ({SITE}/)",
+        "- 문의: 유튜브 채널 ‘" + CHANNEL + "’ 댓글",
+        f"- 최종 업데이트: {TODAY}",
+        "",
+    ]
+    with open(os.path.join(SITE_DIR, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
 
 
 def build_favicon():
@@ -972,7 +1123,8 @@ def main():
         build_recipe(it)
     build_sitemap()
     build_favicon()
-    print("built index +", len(ITEMS), "recipes")
+    build_llms_txt()
+    print("built index +", len(ITEMS), "recipes + llms.txt")
 
 
 if __name__ == "__main__":

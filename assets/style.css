@@ -171,7 +171,7 @@ button.ibtn { appearance: none; -webkit-appearance: none; }
 
 /* 목록 헤더 */
 .lh { display: flex; align-items: center; gap: 6px; margin: 9px 0 6px; scroll-margin-top: 56px; }
-.lh .l { font-size: 14.4px; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; }
+.lh .l { margin: 0; font-size: 14.4px; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; }
 .lh .l b { color: var(--brand-dark); letter-spacing: 0; }
 .lh .grow { flex: 1; }
 .vt { display: flex; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
