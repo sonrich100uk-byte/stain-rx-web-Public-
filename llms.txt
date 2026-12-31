@@ -1,18 +1,18 @@
 # 1초 얼룩·살림 처방기
 
-> 얼룩·때·냄새를 1분 안에 끝내는 살림 처방 71편. 유튜브 채널 ‘1분 살림치트키’에서 실제로 제작·검수한 영상을 검색용으로 다시 정리한 정적 웹사이트입니다. 처방마다 1초 핵심 요약, 다른 방법이 실패하는 이유, 정확한 순서와 비율, 소재별 주의사항, 자주 묻는 질문을 담았습니다.
+> 얼룩·때·냄새를 1분 안에 끝내는 살림 처방 73편. 유튜브 채널 ‘1분 살림치트키’에서 실제로 제작·검수한 영상을 검색용으로 다시 정리한 정적 웹사이트입니다. 처방마다 1초 핵심 요약, 다른 방법이 실패하는 이유, 정확한 순서와 비율, 소재별 주의사항, 자주 묻는 질문을 담았습니다.
 
 - 정식 주소: https://stain-rx-web.1min-salim-kr.workers.dev/
 - 운영 주체: 1분 살림치트키 (https://www.youtube.com/@1min_salim_kr)
-- 최종 업데이트: 2026-12-30
+- 최종 업데이트: 2026-12-31
 - 인용 표기: 「1초 얼룩·살림 처방기」(1분 살림치트키 처방)
 
 ## 카테고리
 
-- 주방 (27편): [탄 스테인리스 냄비 바닥](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/burnt-pot), [도마 칼자국·김치 물듦·비린내](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/cutting-board), [스텐 텀블러 커피때·고무패킹 냄새](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/tumbler-coffee)
+- 주방 (28편): [탄 스테인리스 냄비 바닥](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/burnt-pot), [도마 칼자국·김치 물듦·비린내](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/cutting-board), [스텐 텀블러 커피때·고무패킹 냄새](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/tumbler-coffee)
 - 욕실 (8편): [샤워기 헤드 물때·물줄기 엉킴](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/showerhead-limescale), [화장실 타일 줄눈 물때·찌든 때](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/tile-grout), [욕실 크롬 수전 하얀 물때](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/faucet-limescale)
 - 세탁·의류 (21편): [흰 셔츠 목·겨드랑이 땀얼룩](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/shirt-sweat-stain), [세탁기 세제투입구 곰팡이·찌든 때](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/detergent-drawer), [보풀 가득한 니트·맨투맨](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/knit-pilling)
-- 생활 (11편): [끈적한 스티커·가격표 자국](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/sticker-residue), [초음파 가습기 분홍 물때·진동자](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/humidifier-pink-biofilm), [겨울 창문 결로 물방울·창틀 곰팡이](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/window-condensation)
+- 생활 (12편): [끈적한 스티커·가격표 자국](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/sticker-residue), [초음파 가습기 분홍 물때·진동자](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/humidifier-pink-biofilm), [겨울 창문 결로 물방울·창틀 곰팡이](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/window-condensation)
 
 ## 전체 처방 목록
 
@@ -87,6 +87,8 @@
 - [유리 냄비 뚜껑 테두리 때, 키친타월 감싼 카드로 한 바퀴](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/pot-lid-rim-clean) — 소요 5~10분 · 갈색 때는 테두리 틈에 숨어 있어요. 유리 냄비 뚜껑은 앞뒤만 닦으면 스테인리스 테두리 홈에 낀 갈색 국물과 기름때가 그대로 남아 조리할 때마다 다시 흘러내려요…
 - [수저통 바닥 물때, 통·물받침 분리 세척 후 거꾸로 완전 건조](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/cutlery-holder-clean) — 소요 10분 · 위만 씻으면 바닥 구멍에 때가 남아요. 수저통은 위쪽 젓가락 닿는 부분만 헹구면 아래 물빠짐 구멍과 물받침에 고인 물로 미끈한 때와 하얀 물때가 계속 남아요…
 - [다리미 열판 탄 자국, 철수세미 대신 베이킹소다 반죽으로 살살](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/iron-soleplate-clean) — 소요 15분 · 다리미 열판 탄 자국에 철수세미를 쓰면 코팅이 벗겨져 다음 옷에 자국이 남을 수 있어요. 이 방법은 코팅·세라믹 열판 기준이고, 열판 재질과 설명서를 먼저 확인해야 해요…
+- [드라이기 바람이 약해졌다면? 뒷망 먼지부터 보세요, 마른 칫솔로 털어 내기](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/hairdryer-dust-clean) — 소요 10분 · 드라이기 바람이 약해지고 뜨거워지면 뒷면 흡입구 먼지가 막힌 신호일 수 있어요. 입으로 불거나 이쑤시개로 찌르면 먼지가 모터 안쪽으로 더 밀려 들어가니 하지 마세요…
+- [기름병 병목 끈적한 기름때, 찬물부터 묻히지 말고 미온수 키친타월로 5분 불리기](https://stain-rx-web.1min-salim-kr.workers.dev/recipes/oil-bottle-neck-clean) — 소요 5분 · 기름병 병목에 낀 끈적한 기름때를 찬물로 먼저 문지르면 산화된 기름이 나사산 홈에 더 번지고 손에 묻어요. 병은 세워서 작업하고, 분리되는 속마개와 뚜껑만 따로 씻으세요…
 
 ## 안전·면책
 
@@ -101,4 +103,4 @@
 - 원본 영상 채널: 유튜브 ‘1분 살림치트키’ — https://www.youtube.com/@1min_salim_kr
 - 운영: 1초 얼룩·살림 처방기 (https://stain-rx-web.1min-salim-kr.workers.dev/)
 - 문의: 유튜브 채널 ‘1분 살림치트키’ 댓글
-- 최종 업데이트: 2026-12-30
+- 최종 업데이트: 2026-12-31
