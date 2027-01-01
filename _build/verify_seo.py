@@ -5,9 +5,9 @@
 - 홈 H1 정확히 1개, 모든 페이지 이미지 alt 누락/빈 값 0
 - 내부 링크(.html 종료) 0, canonical·og:url 이 Clean URL 이고 서로 같음
 - 홈 og:type=website / 처방 og:type=article
-- 메타 설명 74/74 160자 이하
-- sitemap.xml 74 URL 전부 Clean URL(.html 0)이고 canonical 집합과 일치
-- llms.txt 존재·구조·처방 73편 링크·.html 0
+- 메타 설명 76/76 160자 이하
+- sitemap.xml 76 URL 전부 Clean URL(.html 0)이고 canonical 집합과 일치
+- llms.txt 존재·구조·처방 75편 링크·.html 0
 - robots.txt Disallow(/api/, /_build/, /.git/) + Sitemap
 - .assetsignore 핵심 제외 패턴 + 사이트 파일은 제외하지 않음
 - JSON-LD: Organization(sameAs 유튜브)·WebSite(publisher)·WebPage(dateModified·author·publisher·mainEntity·breadcrumb)·
@@ -20,7 +20,7 @@ BUILD = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.dirname(BUILD)
 SITE = "https://stain-rx-web.1min-salim-kr.workers.dev"
 YOUTUBE = "https://www.youtube.com/@1min_salim_kr"
-TODAY = "2026-12-31"
+TODAY = "2027-01-01"
 
 problems = []
 
@@ -50,8 +50,8 @@ def main():
     recipes = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(SITE_DIR, "recipes", "*.html")))
     pages = [os.path.join(SITE_DIR, "index.html")] + [os.path.join(SITE_DIR, "recipes", s + ".html") for s in recipes]
     print(f"pages: {len(pages)} (home 1 + recipes {len(recipes)})")
-    if len(recipes) != 73:
-        bad(f"처방 페이지 수 {len(recipes)} (73 기대)")
+    if len(recipes) != 75:
+        bad(f"처방 페이지 수 {len(recipes)} (75 기대)")
 
     home = open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8").read()
 
@@ -127,8 +127,8 @@ def main():
     locs = [e.text for e in tree.getroot().findall("s:url/s:loc", ns)]
     sm_html = [l for l in locs if l.endswith(".html")]
     want_set = {SITE + "/"} | {f"{SITE}/recipes/{s}" for s in recipes}
-    if len(locs) != 74:
-        bad(f"sitemap URL {len(locs)}개 (74 기대)")
+    if len(locs) != 76:
+        bad(f"sitemap URL {len(locs)}개 (76 기대)")
     if sm_html:
         bad(f"sitemap .html URL {len(sm_html)}개")
     if set(locs) != want_set:
@@ -148,8 +148,8 @@ def main():
                 bad(f"llms.txt 섹션 없음: {sec}")
         links = re.findall(r"\]\((https://[^)]+)\)", llms)
         rec_links = sorted(set(l for l in links if "/recipes/" in l))
-        if len(rec_links) != 73:
-            bad(f"llms.txt 처방 링크 {len(rec_links)}개 (73 기대)")
+        if len(rec_links) != 75:
+            bad(f"llms.txt 처방 링크 {len(rec_links)}개 (75 기대)")
         if set(rec_links) != {f"{SITE}/recipes/{s}" for s in recipes}:
             bad("llms.txt 처방 링크 집합이 처방 목록과 다름")
         if ".html" in llms:
@@ -202,7 +202,7 @@ def main():
         if cp.get("dateModified") != TODAY:
             bad(f"CollectionPage.dateModified {cp.get('dateModified')}")
         me = cp.get("mainEntity", {})
-        if me.get("numberOfItems") != 73:
+        if me.get("numberOfItems") != 75:
             bad(f"ItemList.numberOfItems {me.get('numberOfItems')}")
     for ld in hlds:
         for s in walk_strings(ld):
@@ -255,12 +255,12 @@ def main():
                     bad(f"{slug}: JSON-LD 에 .html URL: {s}"); r_bad += 1
     print(f"recipe JSON-LD: {len(recipes)}편 · 문제 {r_bad} · datePublished 범위 {min(date_pub_seen) if date_pub_seen else '-'}~{max(date_pub_seen) if date_pub_seen else '-'}")
 
-    # ── 홈 카드 alt 76개(카드 73 + TOP3 3) 확인 ──
+    # ── 홈 카드 alt 78개(카드 75 + TOP3 3) 확인 ──
     home_alts = re.findall(r'<img\b[^>]*\balt="([^"]*)"[^>]*>', home)
     filled = [a for a in home_alts if a.strip()]
     print(f"home imgs: {len(home_alts)} · filled alt {len(filled)}")
-    if len(home_alts) != 76 or len(filled) != 76:
-        bad(f"홈 이미지 alt 채움 {len(filled)}/{len(home_alts)} (76 기대)")
+    if len(home_alts) != 78 or len(filled) != 78:
+        bad(f"홈 이미지 alt 채움 {len(filled)}/{len(home_alts)} (78 기대)")
 
     print("\nproblems:", len(problems))
     return 0 if not problems else 1
